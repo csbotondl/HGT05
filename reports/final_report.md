@@ -73,14 +73,14 @@ Before any out-of-sample number is reported: a log-scale $R^2$ above 0.9, a QLIK
 
 **Source and coverage.** Daily open, high, low, close, adjusted close and volume from Yahoo Finance for 31 series (SPY and 30 stocks from eleven sectors, a list fixed by the project owner), and the VIX index from Cboe. Each series has 5,502 sessions from 2005-01-03 to 2026-11-13. Raw files are stored as a dated snapshot with SHA-256 hashes and never modified.
 
-**What the automated checks found** (full detail in `reports/data_quality.md`; every item is a logged decision in `DECISIONS.md`):
+**What the automated checks found** (full detail in `reports/data_quality.md`):
 
 - *Calendar.* Against the NYSE calendar: 0 missing sessions, 0 non-session dates and 0 duplicate dates over all series.
 - *Large moves.* 3,444 ticker-days were flagged for an extreme return or an unusual overnight gap. They were classified as market-wide (1,434), confirmed by a volume spike (1,004), linked to a known corporate event (16) or unexplained (990). None was removed: large moves are the object of study, and no flagged day showed the signature of a data error strongly enough to justify deleting it.
-- *Spin-offs.* Yahoo encodes spin-offs as fractional splits, which leaves a spurious overnight gap on the ex-date. On the 8 affected ticker-days the overnight term of the variance proxy is set to zero (D-010); the largest effect on a daily variance was a factor of 8.6.
-- *VIX.* The Cboe and Yahoo closes differ on 11 of 5,502 sessions; Cboe is used (D-014).
-- *Vendor revisions.* Between two downloads four weeks apart, adjusted closes were rescaled by up to 1.44%, while daily returns changed by at most 2.0e-06. Everything in this project is built from returns and price ratios within a day, which such rescaling leaves unchanged (D-015).
-- *Survivorship.* All 30 stocks existed for the whole sample. This cannot be corrected with free data and is stated as a limitation (D-016).
+- *Spin-offs.* Yahoo encodes spin-offs as fractional splits, which leaves a spurious overnight gap on the ex-date. On the 8 affected ticker-days the overnight term of the variance proxy is set to zero; the largest effect on a daily variance was a factor of 8.6.
+- *VIX.* The Cboe and Yahoo closes differ on 11 of 5,502 sessions; Cboe is used.
+- *Vendor revisions.* Between two downloads four weeks apart, adjusted closes were rescaled by up to 1.44%, while daily returns changed by at most 2.0e-06. Everything in this project is built from returns and price ratios within a day, which such rescaling leaves unchanged.
+- *Survivorship.* All 30 stocks existed for the whole sample. This cannot be corrected with free data and is stated as a limitation.
 
 ## 3. Methodology
 
@@ -102,7 +102,7 @@ Models fitted in logs return to the variance scale with Duan's smearing factor. 
 
 **Selection and freeze.** Hyperparameters and the LSTM architecture were chosen on data up to 2014-12-31 with 2013-2014 held out. Every specification and evaluation setting was then recorded in `configs/frozen.yaml`. LightGBM is re-tuned at the 2018, 2021, 2024 refits with the frozen search settings, on data known at each refit date.
 
-**Evaluation.** Losses: $\text{QLIKE}=RV/\hat h-\ln(RV/\hat h)-1$ (primary) and squared error, both robust to noise in the variance proxy (Patton, 2011). Tests: Diebold-Mariano (1995) on the daily cross-sectional mean loss differential with a Newey-West variance (10 lags) and the Harvey-Leybourne-Newbold correction; the model confidence set of Hansen, Lunde and Nason (2011); Mincer-Zarnowitz regressions with Driscoll-Kraay standard errors. In simulations with overlapping 5-day windows this Diebold-Mariano test rejects a true null more often than its nominal level (D-026 gives the simulated rates), so p-values near the threshold are weak evidence.
+**Evaluation.** Losses: $\text{QLIKE}=RV/\hat h-\ln(RV/\hat h)-1$ (primary) and squared error, both robust to noise in the variance proxy (Patton, 2011). Tests: Diebold-Mariano (1995) on the daily cross-sectional mean loss differential with a Newey-West variance (10 lags) and the Harvey-Leybourne-Newbold correction; the model confidence set of Hansen, Lunde and Nason (2011); Mincer-Zarnowitz regressions with Driscoll-Kraay standard errors. In simulations with overlapping 5-day windows this Diebold-Mariano test rejects a true null more often than its nominal level, so p-values near the threshold are weak evidence.
 
 ## 4. Results
 
@@ -284,7 +284,7 @@ Mean QLIKE differential against log-HAR by sub-period (negative favours the mode
 
 ![SHAP importance](figures/oos_shap_importance.png)
 
-**Feature ablations of LGBM-log** (difference against log-HAR): all features −4.6%; without the VIX features −2.6%; without the relative features −4.4%; with a ticker identifier −5.2%; with the three HAR regressors only +2.6% (p < 0.001). Given the same three inputs as log-HAR, the tree model is not better than the linear one, so LightGBM's advantage over log-HAR comes with the wider feature set. Two cautions: the ablations reuse hyperparameters tuned for the full feature set (D-024), which handicaps the three-feature model; and this says nothing about model class in general, since the LSTM, given the same features as LightGBM, differs from it by −4.9% (p < 0.001).
+**Feature ablations of LGBM-log** (difference against log-HAR): all features −4.6%; without the VIX features −2.6%; without the relative features −4.4%; with a ticker identifier −5.2%; with the three HAR regressors only +2.6% (p < 0.001). Given the same three inputs as log-HAR, the tree model is not better than the linear one, so LightGBM's advantage over log-HAR comes with the wider feature set. Two cautions: the ablations reuse hyperparameters tuned for the full feature set, which handicaps the three-feature model; and this says nothing about model class in general, since the LSTM, given the same features as LightGBM, differs from it by −4.9% (p < 0.001).
 
 ## 7. Robustness
 
@@ -307,9 +307,9 @@ Mean QLIKE differential against log-HAR by sub-period (negative favours the mode
 - **Daily data.** The variance proxy is built from four prices per day. Intraday realised variance would be a less noisy target and could change the ranking.
 - **The best model was not the pre-registered one.** The hypotheses name LightGBM. Results for the LSTM are exploratory and need confirmation on new data.
 - **VIX timing.** The main specifications use the same-day Cboe VIX close, published fifteen minutes after the stock close. Section 7 repeats the comparisons with VIX lagged one day. With the lagged value LGBM-log against log-HAR is −3.1% (p 0.014, weaker evidence than the main H1 test) and, post-hoc, LGBM-log against HAR-X is +1.1% (p 0.495), so the directions of H1 and H2 are the same. The LSTM's margin over HAR-X (post-hoc) is −2.7% with p 0.080, which is not significant.
-- **Test size.** The Diebold-Mariano test used here is somewhat liberal with overlapping windows (D-026). The exploratory tables contain many unadjusted tests.
+- **Test size.** The Diebold-Mariano test used here is somewhat liberal with overlapping windows. The exploratory tables contain many unadjusted tests.
 - **Validation did not predict the out-of-sample ranking.** On 2013-2014, where hyperparameters were tuned, LGBM-log was 4.2% ahead of HAR-X; out of sample the difference is +1.1%.
-- **Fitting choices.** LightGBM uses one seed; smearing factors come from in-sample residuals; the LSTM architecture was chosen with one seed among combinations that differed by less than seed noise (D-024, D-025). LSTM training on the Apple GPU is not bitwise reproducible; the checkpoints that reproduce the tables are stored locally only.
+- **Fitting choices.** LightGBM uses one seed; smearing factors come from in-sample residuals; the LSTM architecture was chosen with one seed among combinations that differed by less than seed noise. LSTM training on the Apple GPU is not bitwise reproducible; the checkpoints that reproduce the tables are stored locally only.
 - **Changes after the freeze.** No file under `src/`, `configs/` or the lock file differed from the frozen commit when the out-of-sample evaluation was run. Code written afterwards is limited to this report's generator and tests; the tables were committed as produced.
 
 ## 9. Conclusion
@@ -334,9 +334,8 @@ make all
 
 `make all` starts a fresh study on a newly downloaded snapshot (development runs, freeze, out-of-sample runs, report). Because `configs/frozen.yaml` is part of this repository, `make all` stops immediately in a clone: it will not replace a freeze. To run a new study, move that file away first and expect different numbers.
 
-Reproducing *this* report needs three things that are on the author's machine and not in the repository: the raw snapshot downloaded on 2026-11-14 and its manifest of file hashes (only the owner's earlier CSV snapshot is tracked; the hashes of the datasets built from the newer one are in `configs/frozen.yaml`), the forecast store, and the LSTM checkpoints. With the snapshot in `data/raw/`, the steps are `make data features`, `make forecast evaluate SCOPE=dev`, then `make oos` (out-of-sample forecasts, evaluation and report), run serially. Without the snapshot, exact reproduction is not possible: Yahoo revises history, although the revisions observed so far left returns unchanged to about six decimals (section 2). LightGBM and PyTorch must run in separate processes on macOS (D-007), which the Makefile targets do. LSTM training on the Apple GPU is not bitwise reproducible, so retraining without the local checkpoints gives slightly different LSTM rows; the seed spread in section 5.2 indicates by how much.
+Reproducing *this* report needs the raw snapshot downloaded on 2026-11-14 with its manifest of file hashes, the forecast store and the LSTM checkpoints. The first two are in this repository (`data/raw/2026-11-14/`, `data/forecasts/forecasts.parquet`; the hashes of the datasets built from the snapshot are in `configs/frozen.yaml`); the LSTM checkpoints and the per-refit forecast files are not. With the snapshot in `data/raw/`, the steps are `make data features`, `make forecast evaluate SCOPE=dev`, then `make oos` (out-of-sample forecasts, evaluation and report), run serially. A newly downloaded snapshot will not reproduce it exactly: Yahoo revises history, although the revisions observed so far left returns unchanged to about six decimals (section 2). LightGBM and PyTorch must run in separate processes on macOS, which the Makefile targets do. LSTM training on the Apple GPU is not bitwise reproducible, so retraining without the local checkpoints gives slightly different LSTM rows; the seed spread in section 5.2 indicates by how much.
 
-- `PROGRESS.md`: what was done and in which order. `DECISIONS.md`: every deviation from the brief and every data decision. `docs/learning/`: one note per phase with the derivations.
 - `tests/leakage/`: the leakage tests. `tests/test_golden.py`: snapshots of the key out-of-sample tables.
 
 ## References
