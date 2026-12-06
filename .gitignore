@@ -1,0 +1,53 @@
+# Python
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+.venv
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.hypothesis/
+.ipynb_checkpoints/
+
+# Data, models and logs are ignored by default. The data snapshot behind the report (raw,
+# interim, clean, processed, forecasts.parquet) was added with `git add -f`; tracked files stay
+# tracked, while new downloads and regenerated outputs are not picked up by accident.
+/data/
+/artifacts/
+/logs/
+*.pt
+*.pth
+*.ckpt
+*.db
+*.pkl
+*.joblib
+.env
+
+# Owner's earlier outputs and notes (kept on disk, not tracked)
+/results/
+/presentation/
+/report/
+/archive/
+/notebooks/
+.claude/
+CLAUDE.md
+PROMPT.md
+PLAN.md
+PROGRESS.md
+DOWNLOAD_TASK.md
+Vol_PROJECT.md
+DECISIONS.md
+/docs/learning/
+
+# Generated figures are reproducible with `make report`; tables are tracked (golden files).
+reports/figures/
+
+# Yet to decide what to do (owner)
+.DS_Store
+**/.DS_Store
+src/start_point/

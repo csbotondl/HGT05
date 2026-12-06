@@ -1,0 +1,532 @@
+{
+  "end_exclusive": "2026-11-14",
+  "fetched_utc": "2026-11-14T07:26:16+00:00",
+  "files": [
+    {
+      "file": "yahoo/SPY.parquet",
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "rows": 5502,
+      "sha256": "1b46bdca08fd3b49b3cffb2d4de2693a395e803952f1e6aa0eba0f3de5da00aa",
+      "source": "yfinance history auto_adjust=False [SPY]"
+    },
+    {
+      "file": "yahoo/SPY_actions.parquet",
+      "first_date": "1993-03-19",
+      "last_date": "2026-09-18",
+      "rows": 136,
+      "sha256": "7381596147ac18341e766d11ea90d0320465652dd9675273d22636a55c904150",
+      "source": "yfinance actions [SPY]"
+    },
+    {
+      "file": "yahoo/AAPL.parquet",
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "rows": 5502,
+      "sha256": "94b8c7984f975ab8ee1eb4d607bb0d4a291ca3332f65645a16020cc019b1091f",
+      "source": "yfinance history auto_adjust=False [AAPL]"
+    },
+    {
+      "file": "yahoo/AAPL_actions.parquet",
+      "first_date": "1987-05-11",
+      "last_date": "2026-11-12",
+      "rows": 98,
+      "sha256": "5ee59bc23b3a7c9a427f74ee1cedae207d3d9b0c242783ce5c09e7aab7f407b1",
+      "source": "yfinance actions [AAPL]"
+    },
+    {
+      "file": "yahoo/MSFT.parquet",
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "rows": 5502,
+      "sha256": "9d7242e65cb08ea7b6e2c7835f94e94172ef9b78ba5617718bfc57ae42425a14",
+      "source": "yfinance history auto_adjust=False [MSFT]"
+    },
+    {
+      "file": "yahoo/MSFT_actions.parquet",
+      "first_date": "1987-09-21",
+      "last_date": "2026-08-20",
+      "rows": 100,
+      "sha256": "c3d2ce2bd8c7c0c294acdfaf91f4e79f88fe3ceddd46862b270c00bcbc3e106f",
+      "source": "yfinance actions [MSFT]"
+    },
+    {
+      "file": "yahoo/NVDA.parquet",
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "rows": 5502,
+      "sha256": "9baa99825a4db6be7a11426d13c71059d83a69b91780952b837303928980745d",
+      "source": "yfinance history auto_adjust=False [NVDA]"
+    },
+    {
+      "file": "yahoo/NVDA_actions.parquet",
+      "first_date": "2000-06-27",
+      "last_date": "2026-09-10",
+      "rows": 62,
+      "sha256": "b6e294e0622a0075695090b1881b25d6d954fd06830c7f873f127e7413f01e85",
+      "source": "yfinance actions [NVDA]"
+    },
+    {
+      "file": "yahoo/INTC.parquet",
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "rows": 5502,
+      "sha256": "552e591e60f8032bda3df0a0da27a0f11709290235285838adff982c626590c8",
+      "source": "yfinance history auto_adjust=False [INTC]"
+    },
+    {
+      "file": "yahoo/INTC_actions.parquet",
+      "first_date": "1980-10-09",
+      "last_date": "2024-08-07",
+      "rows": 136,
+      "sha256": "4f6ea0114e65b88c8e4ff492d5f118767fb0b28a1db06c740f4a0f2a06dcf36f",
+      "source": "yfinance actions [INTC]"
+    },
+    {
+      "file": "yahoo/VZ.parquet",
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "rows": 5502,
+      "sha256": "fbc2cfc09b42988d9a266433e4255a4f8e54c15241c70b655da568affa7c0ad8",
+      "source": "yfinance history auto_adjust=False [VZ]"
+    },
+    {
+      "file": "yahoo/VZ_actions.parquet",
+      "first_date": "1984-03-26",
+      "last_date": "2026-10-09",
+      "rows": 176,
+      "sha256": "640f4a63fd25eba1cec6a9275dad9863288cdb33a67c6e2ce3f95fdda3fcf84d",
+      "source": "yfinance actions [VZ]"
+    },
+    {
+      "file": "yahoo/DIS.parquet",
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "rows": 5502,
+      "sha256": "7c32277c3355aceb11581f99d69efeaf82840f712c607f9545870897135baee7",
+      "source": "yfinance history auto_adjust=False [DIS]"
+    },
+    {
+      "file": "yahoo/DIS_actions.parquet",
+      "first_date": "1962-03-13",
+      "last_date": "2026-06-30",
+      "rows": 137,
+      "sha256": "f3cb4f36c5e82de335e4744f667650db23252be96a52e1bd809269df0324f25f",
+      "source": "yfinance actions [DIS]"
+    },
+    {
+      "file": "yahoo/AMZN.parquet",
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "rows": 5502,
+      "sha256": "0edd84565e75b756e9e6a671ce2537f60a68aa0f6a8aa3e56f156373fa435217",
+      "source": "yfinance history auto_adjust=False [AMZN]"
+    },
+    {
+      "file": "yahoo/AMZN_actions.parquet",
+      "first_date": "1998-06-02",
+      "last_date": "2022-06-06",
+      "rows": 4,
+      "sha256": "1d6c7274db4c0e1fcf451d831bdbfcf9de9d08621b5baf2121e09251599999db",
+      "source": "yfinance actions [AMZN]"
+    },
+    {
+      "file": "yahoo/HD.parquet",
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "rows": 5502,
+      "sha256": "8e008b404b8b0daf0a5f4177a31d7237841ca480cf2945c67dc615d6674455d0",
+      "source": "yfinance history auto_adjust=False [HD]"
+    },
+    {
+      "file": "yahoo/HD_actions.parquet",
+      "first_date": "1982-01-20",
+      "last_date": "2026-09-03",
+      "rows": 170,
+      "sha256": "3f2f10351d69cb81879c74ac76ea6e5cd51e9371e2a768381f946540f4bdedee",
+      "source": "yfinance actions [HD]"
+    },
+    {
+      "file": "yahoo/MCD.parquet",
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "rows": 5502,
+      "sha256": "66b0fb0f8279732577095ae1a4f3090051ffef6264c109c1d46f85503b26ee5a",
+      "source": "yfinance history auto_adjust=False [MCD]"
+    },
+    {
+      "file": "yahoo/MCD_actions.parquet",
+      "first_date": "1968-05-24",
+      "last_date": "2026-09-01",
+      "rows": 188,
+      "sha256": "04757715cf398e2dac8da1a77490de52db99dce3f638160a5a4d6804dcbc0b0d",
+      "source": "yfinance actions [MCD]"
+    },
+    {
+      "file": "yahoo/PG.parquet",
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "rows": 5502,
+      "sha256": "15898837902daa8215480d15c44161d65e19dc7236fa1b8ff7635fba6141d07d",
+      "source": "yfinance history auto_adjust=False [PG]"
+    },
+    {
+      "file": "yahoo/PG_actions.parquet",
+      "first_date": "1962-01-16",
+      "last_date": "2026-10-23",
+      "rows": 267,
+      "sha256": "70ba13330efe6e7fa0ebdf1916b64f6280c4ee184c0161a39a37e8448d7d9165",
+      "source": "yfinance actions [PG]"
+    },
+    {
+      "file": "yahoo/KO.parquet",
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "rows": 5502,
+      "sha256": "eb577ff18f2a8cfa6d463bfc17874b533f75033fb71566798fb962b7aefbfccc",
+      "source": "yfinance history auto_adjust=False [KO]"
+    },
+    {
+      "file": "yahoo/KO_actions.parquet",
+      "first_date": "1962-03-13",
+      "last_date": "2026-09-15",
+      "rows": 267,
+      "sha256": "3955501b98ebfe1d1b9d047580e8ba3fa6431a83e5f2a7239f3a9a2286e61f87",
+      "source": "yfinance actions [KO]"
+    },
+    {
+      "file": "yahoo/WMT.parquet",
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "rows": 5502,
+      "sha256": "f365aee064fd12f9cbaded0c258b15744f2d72bc27f90ba4a564782594b23f3a",
+      "source": "yfinance history auto_adjust=False [WMT]"
+    },
+    {
+      "file": "yahoo/WMT_actions.parquet",
+      "first_date": "1974-03-13",
+      "last_date": "2026-08-21",
+      "rows": 219,
+      "sha256": "3ce43b22738b8a0c47d24da0a50ba68266ab98bcfa77de179b5ba9bc054bd4a8",
+      "source": "yfinance actions [WMT]"
+    },
+    {
+      "file": "yahoo/JNJ.parquet",
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "rows": 5502,
+      "sha256": "45bf238590921920e43ccedced06f9dd427dbbb7b055cb13fb6adbf891292d97",
+      "source": "yfinance history auto_adjust=False [JNJ]"
+    },
+    {
+      "file": "yahoo/JNJ_actions.parquet",
+      "first_date": "1962-02-13",
+      "last_date": "2026-08-25",
+      "rows": 266,
+      "sha256": "b519f23e7265e4344211dcef4bc92cfc4d2b6e956d68d184e5778c59b1679d37",
+      "source": "yfinance actions [JNJ]"
+    },
+    {
+      "file": "yahoo/PFE.parquet",
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "rows": 5502,
+      "sha256": "dfd9887f5328e35e302093219984bc39393f35b67ad907fb4db8d8bf1fc208f9",
+      "source": "yfinance history auto_adjust=False [PFE]"
+    },
+    {
+      "file": "yahoo/PFE_actions.parquet",
+      "first_date": "1972-08-29",
+      "last_date": "2026-11-06",
+      "rows": 224,
+      "sha256": "cfc12e9bf09ac24fbc7d4bcdb97e26403afb781063362ed2b4120c5a475faf9b",
+      "source": "yfinance actions [PFE]"
+    },
+    {
+      "file": "yahoo/UNH.parquet",
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "rows": 5502,
+      "sha256": "b2a53badc94d83c2d3add1d449eb061ec7c58d63659c68d4285d6773dea3f7c3",
+      "source": "yfinance history auto_adjust=False [UNH]"
+    },
+    {
+      "file": "yahoo/UNH_actions.parquet",
+      "first_date": "1990-08-27",
+      "last_date": "2026-09-14",
+      "rows": 92,
+      "sha256": "ab377dfd1c523a77e75883e781e964bb44782e0815140f684c2564ad240c809f",
+      "source": "yfinance actions [UNH]"
+    },
+    {
+      "file": "yahoo/MRK.parquet",
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "rows": 5502,
+      "sha256": "489c70947d14fcd7e673f7af24d91f614d5c8d8b2c5c91d1d8ece35e52b6a222",
+      "source": "yfinance history auto_adjust=False [MRK]"
+    },
+    {
+      "file": "yahoo/MRK_actions.parquet",
+      "first_date": "1962-03-06",
+      "last_date": "2026-09-15",
+      "rows": 263,
+      "sha256": "a5d6d43c020d1076c75273402d2d80188692afb62b6dbb834fbcd678d5198140",
+      "source": "yfinance actions [MRK]"
+    },
+    {
+      "file": "yahoo/JPM.parquet",
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "rows": 5502,
+      "sha256": "04c61d92cf83f1a71d2d3aaa952f183a0d10934ef68f9d07a4040c34222a99c4",
+      "source": "yfinance history auto_adjust=False [JPM]"
+    },
+    {
+      "file": "yahoo/JPM_actions.parquet",
+      "first_date": "1982-04-16",
+      "last_date": "2026-10-06",
+      "rows": 176,
+      "sha256": "6419faa8fe2020404f72b2056288f977b4c5645494e26364d36e1c655df2686b",
+      "source": "yfinance actions [JPM]"
+    },
+    {
+      "file": "yahoo/BAC.parquet",
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "rows": 5502,
+      "sha256": "4169023b7fef1c78d42433876de469f430310d9c55d53e348e0e54fcb22e80f6",
+      "source": "yfinance history auto_adjust=False [BAC]"
+    },
+    {
+      "file": "yahoo/BAC_actions.parquet",
+      "first_date": "1986-06-02",
+      "last_date": "2026-09-04",
+      "rows": 165,
+      "sha256": "4436262ae83435dddf7a1b9c7018bce7d947d3d948ead7ac790bc23accd85a4f",
+      "source": "yfinance actions [BAC]"
+    },
+    {
+      "file": "yahoo/GS.parquet",
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "rows": 5502,
+      "sha256": "dfa682139345ae57967045ac66027dc1737b2bf3b6cb7941a24fa8e3fe8e8f90",
+      "source": "yfinance history auto_adjust=False [GS]"
+    },
+    {
+      "file": "yahoo/GS_actions.parquet",
+      "first_date": "1999-08-10",
+      "last_date": "2026-09-01",
+      "rows": 110,
+      "sha256": "0dfd62c337d29da314b46407efa4be4326a966b3f9e47e28038fffddeaf11193",
+      "source": "yfinance actions [GS]"
+    },
+    {
+      "file": "yahoo/WFC.parquet",
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "rows": 5502,
+      "sha256": "58e381b2b701561ff7b5cb185f0c1a12a11ccc2300ebcaf681547f8b64ae6dbb",
+      "source": "yfinance history auto_adjust=False [WFC]"
+    },
+    {
+      "file": "yahoo/WFC_actions.parquet",
+      "first_date": "1972-07-31",
+      "last_date": "2026-11-06",
+      "rows": 226,
+      "sha256": "dba193b3c0d35a5834489916aafc04df2bbab4b67e5e6ea02fc0ece28d091b56",
+      "source": "yfinance actions [WFC]"
+    },
+    {
+      "file": "yahoo/CAT.parquet",
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "rows": 5502,
+      "sha256": "3e4d51b3ff2516324a49efbb806b1290cb29aaac167c57a82afd4a3de126b387",
+      "source": "yfinance history auto_adjust=False [CAT]"
+    },
+    {
+      "file": "yahoo/CAT_actions.parquet",
+      "first_date": "1962-01-16",
+      "last_date": "2026-10-26",
+      "rows": 216,
+      "sha256": "0452ec27dea656237ca45d76ec711483dcb9ab4c3914220c53e63e4e39e32f83",
+      "source": "yfinance actions [CAT]"
+    },
+    {
+      "file": "yahoo/BA.parquet",
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "rows": 5502,
+      "sha256": "7737f5b4b9b324023dc47632389bdf70c634db8f35833278752a299c2f56995e",
+      "source": "yfinance history auto_adjust=False [BA]"
+    },
+    {
+      "file": "yahoo/BA_actions.parquet",
+      "first_date": "1962-02-05",
+      "last_date": "2020-02-13",
+      "rows": 236,
+      "sha256": "2e6e7d5d40ae5b5b189bb293e15f4742c8ce28a9f29a37b87a72eb9d424e2fd2",
+      "source": "yfinance actions [BA]"
+    },
+    {
+      "file": "yahoo/UPS.parquet",
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "rows": 5502,
+      "sha256": "108c34a99119dd7205cb30c701fbda3b9efb79dc436a25546157f7c741933d27",
+      "source": "yfinance history auto_adjust=False [UPS]"
+    },
+    {
+      "file": "yahoo/UPS_actions.parquet",
+      "first_date": "1999-11-24",
+      "last_date": "2026-08-17",
+      "rows": 108,
+      "sha256": "cb4e7348c022a4ed40277214e62ffd0482d141ffb53d7e0e4fdb8f2f91351795",
+      "source": "yfinance actions [UPS]"
+    },
+    {
+      "file": "yahoo/XOM.parquet",
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "rows": 5502,
+      "sha256": "4f5153b173ded2e7287bb8f53302903e91bd192ec5032e90f9e5353a4aa69fb2",
+      "source": "yfinance history auto_adjust=False [XOM]"
+    },
+    {
+      "file": "yahoo/XOM_actions.parquet",
+      "first_date": "1962-02-07",
+      "last_date": "2026-08-17",
+      "rows": 263,
+      "sha256": "80d2c2999a68ca4be7881d9df28b96e38f4836d0822b64393354172a5bd65169",
+      "source": "yfinance actions [XOM]"
+    },
+    {
+      "file": "yahoo/CVX.parquet",
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "rows": 5502,
+      "sha256": "d396fb67dee9216470d74fdb96d6cdf99e273e3ee4fbaa463c19a5a717b877f2",
+      "source": "yfinance history auto_adjust=False [CVX]"
+    },
+    {
+      "file": "yahoo/CVX_actions.parquet",
+      "first_date": "1962-01-31",
+      "last_date": "2026-08-19",
+      "rows": 234,
+      "sha256": "a8eaa9beefcf7937a8aae8b457bd598a86f5e194f40104492b8655b97c871e1f",
+      "source": "yfinance actions [CVX]"
+    },
+    {
+      "file": "yahoo/COP.parquet",
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "rows": 5502,
+      "sha256": "2ab93fe1cfb9c94665f75aa55dd36e51f55760f33b446b1eb296ede4620257b7",
+      "source": "yfinance history auto_adjust=False [COP]"
+    },
+    {
+      "file": "yahoo/COP_actions.parquet",
+      "first_date": "1982-02-01",
+      "last_date": "2026-08-17",
+      "rows": 189,
+      "sha256": "fc76974e41b487cea8f583340b8b9745e7b40cd4d6e6f890dc70e9b6315cf4d7",
+      "source": "yfinance actions [COP]"
+    },
+    {
+      "file": "yahoo/DUK.parquet",
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "rows": 5502,
+      "sha256": "ec27c1fff57a827e1160086da3d04fa7e63f7cd0a4deb5b42b636c14af16d814",
+      "source": "yfinance history auto_adjust=False [DUK]"
+    },
+    {
+      "file": "yahoo/DUK_actions.parquet",
+      "first_date": "1983-05-16",
+      "last_date": "2026-11-13",
+      "rows": 179,
+      "sha256": "d74e056d1d4c2f73b39d1a896ef376d86771eaf52818e28c5939617a95a37268",
+      "source": "yfinance actions [DUK]"
+    },
+    {
+      "file": "yahoo/SO.parquet",
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "rows": 5502,
+      "sha256": "795649b9aa4129ef1afa1d7a7df9c31b8d3b35b15c04b36d8e45e4a5a1986c98",
+      "source": "yfinance history auto_adjust=False [SO]"
+    },
+    {
+      "file": "yahoo/SO_actions.parquet",
+      "first_date": "1982-01-26",
+      "last_date": "2026-08-17",
+      "rows": 181,
+      "sha256": "ba4a972aaa183721ff460b0c290ce150245ec4d4e75a60021f55670322661f2c",
+      "source": "yfinance actions [SO]"
+    },
+    {
+      "file": "yahoo/FCX.parquet",
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "rows": 5502,
+      "sha256": "04abefa1ebd0ce0a382569f32f0fbc9d4273db8f3a3d03c68d5529f1e1762381",
+      "source": "yfinance history auto_adjust=False [FCX]"
+    },
+    {
+      "file": "yahoo/FCX_actions.parquet",
+      "first_date": "1995-10-12",
+      "last_date": "2026-10-15",
+      "rows": 103,
+      "sha256": "ac2a209e53e7e395562fad5ca773aef13bafc27ae93ab38ff891411f960ef285",
+      "source": "yfinance actions [FCX]"
+    },
+    {
+      "file": "yahoo/AMT.parquet",
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "rows": 5502,
+      "sha256": "88ded81f55d62f95ed7b5e567ca466bd3e98789a19ea7689b05293c2d7bcb39b",
+      "source": "yfinance history auto_adjust=False [AMT]"
+    },
+    {
+      "file": "yahoo/AMT_actions.parquet",
+      "first_date": "2011-12-08",
+      "last_date": "2026-09-30",
+      "rows": 60,
+      "sha256": "14378ffad728a20cd51a9ea19d2688504aa3cc2e356e463cbd333c9a40e27e0b",
+      "source": "yfinance actions [AMT]"
+    },
+    {
+      "file": "yahoo/_GSPC.parquet",
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "rows": 5502,
+      "sha256": "5160b2848d1f60ce3737e61751c55aba6d2295422e646b860f45875c22f24dcf",
+      "source": "yfinance history auto_adjust=False [^GSPC]"
+    },
+    {
+      "file": "yahoo/_VIX.parquet",
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "rows": 5504,
+      "sha256": "1e0199c698553a07ad072ba7a6bb98769383f981a27591a164f8c0fc614cd0f2",
+      "source": "yfinance history auto_adjust=False [^VIX]"
+    },
+    {
+      "file": "cboe/VIX_History.csv",
+      "first_date": "1990-01-02",
+      "last_date": "2026-11-13",
+      "rows": 9316,
+      "sha256": "d4e2b1199951501b7757814b6e1c2356394922a7ea8ef16d85c3a4596e6e2c2d",
+      "source": "https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv"
+    }
+  ],
+  "versions": {
+    "pandas": "3.0.6",
+    "pyarrow": "26.0.0",
+    "python": "3.14.7",
+    "yfinance": "1.7.0"
+  }
+}

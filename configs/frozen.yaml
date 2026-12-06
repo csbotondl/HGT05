@@ -1,0 +1,882 @@
+git_commit: 2ed38fe895662c00076fec341d02678a9494b176
+lockfile: cf8966192843d4b68f32c6ac40fb8dfbf78035725de4637a94ed57940252cd7e
+config_hash: 7db66cbf47643a8698653b9d6209680f9d5a409d39412ff5f0bbb8b2f48d27c9
+config:
+  universe:
+    etf: SPY
+    stocks:
+      Information Technology:
+      - AAPL
+      - MSFT
+      - NVDA
+      - INTC
+      Communication:
+      - VZ
+      - DIS
+      Consumer Discretionary:
+      - AMZN
+      - HD
+      - MCD
+      Consumer Staples:
+      - PG
+      - KO
+      - WMT
+      Health Care:
+      - JNJ
+      - PFE
+      - UNH
+      - MRK
+      Financials:
+      - JPM
+      - BAC
+      - GS
+      - WFC
+      Industrials:
+      - CAT
+      - BA
+      - UPS
+      Energy:
+      - XOM
+      - CVX
+      - COP
+      Utilities:
+      - DUK
+      - SO
+      Materials:
+      - FCX
+      Real Estate:
+      - AMT
+    cross_check:
+    - ^GSPC
+    - ^VIX
+  sample:
+    start: '2005-01-03'
+    dev_end: '2014-12-31'
+    val_start: '2013-01-02'
+    val_end: '2014-12-31'
+    oos_start: '2015-01-02'
+  data:
+    vix_url: https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv
+    max_retries: 5
+    backoff_seconds: 2.0
+    extreme_return: 0.15
+    overnight_robust_sd: 5.0
+    vix_max_ffill_days: 1
+    spy_gspc_min_corr: 0.99
+    market_wide_spy_move: 0.03
+    market_wide_min_tickers: 10
+    volume_spike_ratio: 2.0
+    volume_spike_window: 20
+    reversal_ratio: 0.25
+    vix_cross_check_tol: 0.011
+    revision_tol: 1.0e-05
+  target:
+    horizon: 5
+    floor_quantile: 0.001
+    overnight_floor_quantile: 0.05
+    har_windows:
+      d: 1
+      w: 5
+      m: 22
+      q: 66
+    volume_window: 66
+  seed: 20261114
+  benchmarks:
+    har_refit: monthly
+    har_min_train: 500
+    har_rolling_window: 1000
+    garch_window: 2000
+    garch_min_obs: 1000
+    garch_scale: 100.0
+    garch_refit: monthly
+  lgbm:
+    n_trials: 60
+    max_rounds: 5000
+    early_stopping_rounds: 100
+    retune_years:
+    - 2018
+    - 2021
+    - 2024
+    inner_val_sessions: 504
+    threads: 6
+    search_space:
+      num_leaves:
+      - 15.0
+      - 127.0
+      learning_rate:
+      - 0.01
+      - 0.1
+      min_data_in_leaf:
+      - 50.0
+      - 1000.0
+      feature_fraction:
+      - 0.5
+      - 1.0
+      bagging_fraction:
+      - 0.5
+      - 1.0
+      lambda_l2:
+      - 0.001
+      - 10.0
+  lstm:
+    seq_lens:
+    - 22
+    - 66
+    hidden_sizes:
+    - 32
+    - 64
+    num_layers:
+    - 1
+    - 2
+    dropouts:
+    - 0.1
+    - 0.3
+    lr: 0.001
+    batch_size: 512
+    max_epochs: 100
+    patience: 10
+    n_seeds: 5
+    embedding_dim: 4
+    device: auto
+  evaluation:
+    embargo: 5
+    dm_lags:
+    - 5
+    - 10
+    mcs_alpha: 0.1
+    mcs_block: 10
+    mcs_reps: 1000
+    subperiods:
+      2015-2019:
+      - '2015-01-02'
+      - '2019-12-31'
+      '2020':
+      - '2020-01-01'
+      - '2020-12-31'
+      '2021':
+      - '2021-01-01'
+      - '2021-12-31'
+      '2022':
+      - '2022-01-01'
+      - '2022-12-31'
+      2023-end:
+      - '2023-01-01'
+      - '2099-12-31'
+    alarm_r2_log: 0.9
+    alarm_qlike_gain: 0.2
+    primary_proxy: gk
+    primary_dm_lag: 10
+    nonoverlap_dm_lag: 1
+    reference: loghar
+    naive: rm22
+    main_models:
+    - rm22
+    - har
+    - loghar
+    - harx
+    - garch
+    - gjr
+    - lgbm_log
+    - lgbm_gamma
+    - lstm
+    dm_pairs:
+    - - lgbm_log
+      - harx
+    - - lgbm_gamma
+      - harx
+    - - lstm
+      - harx
+    - - lstm
+      - lgbm_log
+    - - lgbm_gamma
+      - lgbm_log
+    - - lgbm_log_vixlag1
+      - lgbm_log
+    - - harx_vixlag1
+      - harx
+    - - lstm_vixlag1
+      - lstm
+    - - loghar_roll
+      - loghar
+    mz_lags: 10
+    holm_alpha: 0.05
+    figure_models:
+    - loghar
+    - harx
+    - lgbm_log
+    - lstm
+    figure_tickers:
+    - SPY
+    - AAPL
+    - JPM
+    figure_window:
+    - '2019-01-01'
+    - '2021-12-31'
+datasets:
+  dataset_gk.parquet: 851b3533fff127e59a7330b235005b240ca8ea64538218ddaf296fb8246217a5
+  dataset_r2.parquet: a9da6036f8d5bf8cbafd175a7de4e3466b1afcd7e0e2de3fa122e83c6658a378
+  dataset_gk_vixlag1.parquet: 507904807e6a2f67ac30ef89c004c6625e3bdf312685d707fb907abd1ec0c374
+lgbm_tuned:
+  log:
+    bagging_fraction: 0.7904959225948704
+    feature_fraction: 0.7585707879968231
+    lambda_l2: 0.8478287147862614
+    learning_rate: 0.016806802317192983
+    min_data_in_leaf: 827.0
+    num_leaves: 15.0
+  gamma:
+    bagging_fraction: 0.7253670019230377
+    feature_fraction: 0.5661964437976331
+    lambda_l2: 0.016866595120361916
+    learning_rate: 0.012326012500306753
+    min_data_in_leaf: 65.0
+    num_leaves: 20.0
+lstm_arch:
+  dropout: 0.1
+  hidden: 32.0
+  layers: 1.0
+  seq_len: 66.0
+models:
+  garch:
+    refit: monthly
+    rolling_window: 2000
+    vix_lag: 0
+    config:
+      gjr: false
+      calibrated: false
+      horizon: 5
+      min_obs: 1000
+      scale: 100.0
+      dist: t
+      mean: constant
+    hash: ba837024f5aae29189bb9072c4db560c4f9c812ba39d2e4d87c88c257baa9d5d
+  garch_cal:
+    refit: monthly
+    rolling_window: 2000
+    vix_lag: 0
+    config:
+      gjr: false
+      calibrated: true
+      horizon: 5
+      min_obs: 1000
+      scale: 100.0
+      dist: t
+      mean: constant
+    hash: fdb18e0d0d771dea0f99209e6da7978b7d64d33e53f7cc67125e9e27f2b4daab
+  gjr:
+    refit: monthly
+    rolling_window: 2000
+    vix_lag: 0
+    config:
+      gjr: true
+      calibrated: false
+      horizon: 5
+      min_obs: 1000
+      scale: 100.0
+      dist: t
+      mean: constant
+    hash: d462140afe7ad1e971221629c4869ac395aa042f6f3f0d2e836d5982bf53d64d
+  gjr_cal:
+    refit: monthly
+    rolling_window: 2000
+    vix_lag: 0
+    config:
+      gjr: true
+      calibrated: true
+      horizon: 5
+      min_obs: 1000
+      scale: 100.0
+      dist: t
+      mean: constant
+    hash: 82a993a46e170591eafd97bc41ec68155fce979e8f8acd50aa24f0ec72e1b450
+  har:
+    refit: monthly
+    rolling_window: null
+    vix_lag: 0
+    config:
+      regressors: &id002
+      - log_rv_d
+      - log_rv_w
+      - log_rv_m
+      pooled: false
+      min_train: 500
+    hash: 4ac36b47070b80bb21872c1bebe8413d09e64c3e311251fee9c9f49bcfd411cf
+  harx:
+    refit: monthly
+    rolling_window: null
+    vix_lag: 0
+    config:
+      regressors: &id001
+      - log_rv_d
+      - log_rv_w
+      - log_rv_m
+      - log_iv
+      - ret_neg
+      pooled: false
+      min_train: 500
+    hash: 0001785970d11e15f0d6c532d42cdea17a79bf07b15e21026fabcac897b176af
+  harx_vixlag1:
+    refit: monthly
+    rolling_window: null
+    vix_lag: 1
+    config:
+      regressors: *id001
+      pooled: false
+      min_train: 500
+    hash: 0ba5e3fdbd1e2fff4025a99a430b4a6d32a0e55af9f57fa13025dbfe40d3f4ae
+  lgbm_gamma:
+    refit: annual
+    rolling_window: null
+    vix_lag: 0
+    config:
+      objective: gamma
+      params:
+        bagging_fraction: 0.7253670019230377
+        feature_fraction: 0.5661964437976331
+        lambda_l2: 0.016866595120361916
+        learning_rate: 0.012326012500306753
+        min_data_in_leaf: 65.0
+        num_leaves: 20.0
+      features:
+      - log_rv_d
+      - log_rv_w
+      - log_rv_m
+      - log_rv_q
+      - log_on
+      - log_gk
+      - ret
+      - abs_ret
+      - ret_neg
+      - ret_5
+      - ret_22
+      - mkt_log_rv_d
+      - mkt_log_rv_w
+      - mkt_log_rv_m
+      - mkt_log_rv_q
+      - log_vix
+      - dlog_vix_1
+      - dlog_vix_5
+      - log_iv
+      - vrp
+      - liq
+      - dow
+      - half_day
+      - rv_d_minus_q
+      - rv_w_minus_q
+      - rv_m_minus_q
+      - rv_minus_mkt
+      ticker_feature: false
+      max_rounds: 5000
+      early_stopping_rounds: 100
+      inner_val_sessions: 504
+      embargo: 5
+      seed: 20261114
+      threads: 6
+      shuffle_targets: false
+      retuned: {}
+    hash: 002f4b2209bac150f8f0b06c2a45ba271da5d5289b9585bd21a0e751f1186d0a
+  lgbm_log:
+    refit: annual
+    rolling_window: null
+    vix_lag: 0
+    config:
+      objective: log
+      params:
+        bagging_fraction: 0.7904959225948704
+        feature_fraction: 0.7585707879968231
+        lambda_l2: 0.8478287147862614
+        learning_rate: 0.016806802317192983
+        min_data_in_leaf: 827.0
+        num_leaves: 15.0
+      features:
+      - log_rv_d
+      - log_rv_w
+      - log_rv_m
+      - log_rv_q
+      - log_on
+      - log_gk
+      - ret
+      - abs_ret
+      - ret_neg
+      - ret_5
+      - ret_22
+      - mkt_log_rv_d
+      - mkt_log_rv_w
+      - mkt_log_rv_m
+      - mkt_log_rv_q
+      - log_vix
+      - dlog_vix_1
+      - dlog_vix_5
+      - log_iv
+      - vrp
+      - liq
+      - dow
+      - half_day
+      - rv_d_minus_q
+      - rv_w_minus_q
+      - rv_m_minus_q
+      - rv_minus_mkt
+      ticker_feature: false
+      max_rounds: 5000
+      early_stopping_rounds: 100
+      inner_val_sessions: 504
+      embargo: 5
+      seed: 20261114
+      threads: 6
+      shuffle_targets: false
+      retuned: {}
+    hash: 7cdf94f172f34ef464f725893050ac38bf3effe67e99ac3e20bb1bb2403ca5f5
+  lgbm_log_har:
+    refit: annual
+    rolling_window: null
+    vix_lag: 0
+    config:
+      objective: log
+      params:
+        bagging_fraction: 0.7904959225948704
+        feature_fraction: 0.7585707879968231
+        lambda_l2: 0.8478287147862614
+        learning_rate: 0.016806802317192983
+        min_data_in_leaf: 827.0
+        num_leaves: 15.0
+      features:
+      - log_rv_d
+      - log_rv_w
+      - log_rv_m
+      ticker_feature: false
+      max_rounds: 5000
+      early_stopping_rounds: 100
+      inner_val_sessions: 504
+      embargo: 5
+      seed: 20261114
+      threads: 6
+      shuffle_targets: false
+      retuned: {}
+    hash: 31011ab1cc15801f484219dcac5f2b88f2e83f294c721863b8a4668419f06322
+  lgbm_log_norel:
+    refit: annual
+    rolling_window: null
+    vix_lag: 0
+    config:
+      objective: log
+      params:
+        bagging_fraction: 0.7904959225948704
+        feature_fraction: 0.7585707879968231
+        lambda_l2: 0.8478287147862614
+        learning_rate: 0.016806802317192983
+        min_data_in_leaf: 827.0
+        num_leaves: 15.0
+      features:
+      - log_rv_d
+      - log_rv_w
+      - log_rv_m
+      - log_rv_q
+      - log_on
+      - log_gk
+      - ret
+      - abs_ret
+      - ret_neg
+      - ret_5
+      - ret_22
+      - mkt_log_rv_d
+      - mkt_log_rv_w
+      - mkt_log_rv_m
+      - mkt_log_rv_q
+      - log_vix
+      - dlog_vix_1
+      - dlog_vix_5
+      - log_iv
+      - vrp
+      - liq
+      - dow
+      - half_day
+      ticker_feature: false
+      max_rounds: 5000
+      early_stopping_rounds: 100
+      inner_val_sessions: 504
+      embargo: 5
+      seed: 20261114
+      threads: 6
+      shuffle_targets: false
+      retuned: {}
+    hash: a23705c0c6280ec0384459a3ec92c25854283bcea752e1cd8b7ba6551de5c395
+  lgbm_log_novix:
+    refit: annual
+    rolling_window: null
+    vix_lag: 0
+    config:
+      objective: log
+      params:
+        bagging_fraction: 0.7904959225948704
+        feature_fraction: 0.7585707879968231
+        lambda_l2: 0.8478287147862614
+        learning_rate: 0.016806802317192983
+        min_data_in_leaf: 827.0
+        num_leaves: 15.0
+      features:
+      - log_rv_d
+      - log_rv_w
+      - log_rv_m
+      - log_rv_q
+      - log_on
+      - log_gk
+      - ret
+      - abs_ret
+      - ret_neg
+      - ret_5
+      - ret_22
+      - mkt_log_rv_d
+      - mkt_log_rv_w
+      - mkt_log_rv_m
+      - mkt_log_rv_q
+      - liq
+      - dow
+      - half_day
+      - rv_d_minus_q
+      - rv_w_minus_q
+      - rv_m_minus_q
+      - rv_minus_mkt
+      ticker_feature: false
+      max_rounds: 5000
+      early_stopping_rounds: 100
+      inner_val_sessions: 504
+      embargo: 5
+      seed: 20261114
+      threads: 6
+      shuffle_targets: false
+      retuned: {}
+    hash: 6421b7a22bd395ebf45bc1a52d121ed59c80cfc7cd7dc7e326ad00c0efc29612
+  lgbm_log_ticker:
+    refit: annual
+    rolling_window: null
+    vix_lag: 0
+    config:
+      objective: log
+      params:
+        bagging_fraction: 0.7904959225948704
+        feature_fraction: 0.7585707879968231
+        lambda_l2: 0.8478287147862614
+        learning_rate: 0.016806802317192983
+        min_data_in_leaf: 827.0
+        num_leaves: 15.0
+      features:
+      - log_rv_d
+      - log_rv_w
+      - log_rv_m
+      - log_rv_q
+      - log_on
+      - log_gk
+      - ret
+      - abs_ret
+      - ret_neg
+      - ret_5
+      - ret_22
+      - mkt_log_rv_d
+      - mkt_log_rv_w
+      - mkt_log_rv_m
+      - mkt_log_rv_q
+      - log_vix
+      - dlog_vix_1
+      - dlog_vix_5
+      - log_iv
+      - vrp
+      - liq
+      - dow
+      - half_day
+      - rv_d_minus_q
+      - rv_w_minus_q
+      - rv_m_minus_q
+      - rv_minus_mkt
+      ticker_feature: true
+      max_rounds: 5000
+      early_stopping_rounds: 100
+      inner_val_sessions: 504
+      embargo: 5
+      seed: 20261114
+      threads: 6
+      shuffle_targets: false
+      retuned: {}
+    hash: 6b03e7f01bdc1e2590294762cbcca26002d80b9c7ded369ad8778aa0dd52b909
+  lgbm_log_vixlag1:
+    refit: annual
+    rolling_window: null
+    vix_lag: 1
+    config:
+      objective: log
+      params:
+        bagging_fraction: 0.7904959225948704
+        feature_fraction: 0.7585707879968231
+        lambda_l2: 0.8478287147862614
+        learning_rate: 0.016806802317192983
+        min_data_in_leaf: 827.0
+        num_leaves: 15.0
+      features:
+      - log_rv_d
+      - log_rv_w
+      - log_rv_m
+      - log_rv_q
+      - log_on
+      - log_gk
+      - ret
+      - abs_ret
+      - ret_neg
+      - ret_5
+      - ret_22
+      - mkt_log_rv_d
+      - mkt_log_rv_w
+      - mkt_log_rv_m
+      - mkt_log_rv_q
+      - log_vix
+      - dlog_vix_1
+      - dlog_vix_5
+      - log_iv
+      - vrp
+      - liq
+      - dow
+      - half_day
+      - rv_d_minus_q
+      - rv_w_minus_q
+      - rv_m_minus_q
+      - rv_minus_mkt
+      ticker_feature: false
+      max_rounds: 5000
+      early_stopping_rounds: 100
+      inner_val_sessions: 504
+      embargo: 5
+      seed: 20261114
+      threads: 6
+      shuffle_targets: false
+      retuned: {}
+    hash: 45f8c9d56344e9bb5464337de8b063ef48ef0d18627bc614c6a31dc743b8d8b0
+  lgbm_shuffled:
+    refit: annual
+    rolling_window: null
+    vix_lag: 0
+    config:
+      objective: log
+      params:
+        bagging_fraction: 0.7904959225948704
+        feature_fraction: 0.7585707879968231
+        lambda_l2: 0.8478287147862614
+        learning_rate: 0.016806802317192983
+        min_data_in_leaf: 827.0
+        num_leaves: 15.0
+      features:
+      - log_rv_d
+      - log_rv_w
+      - log_rv_m
+      - log_rv_q
+      - log_on
+      - log_gk
+      - ret
+      - abs_ret
+      - ret_neg
+      - ret_5
+      - ret_22
+      - mkt_log_rv_d
+      - mkt_log_rv_w
+      - mkt_log_rv_m
+      - mkt_log_rv_q
+      - log_vix
+      - dlog_vix_1
+      - dlog_vix_5
+      - log_iv
+      - vrp
+      - liq
+      - dow
+      - half_day
+      - rv_d_minus_q
+      - rv_w_minus_q
+      - rv_m_minus_q
+      - rv_minus_mkt
+      ticker_feature: false
+      max_rounds: 5000
+      early_stopping_rounds: 100
+      inner_val_sessions: 504
+      embargo: 5
+      seed: 20261114
+      threads: 6
+      shuffle_targets: true
+      retuned: {}
+    hash: f6fe1c7a5fa4a6552652b2ecd139f47332a230b2b45fa980d0a00792ca527ba3
+  loghar:
+    refit: monthly
+    rolling_window: null
+    vix_lag: 0
+    config:
+      regressors: *id002
+      pooled: false
+      min_train: 500
+    hash: 4ac36b47070b80bb21872c1bebe8413d09e64c3e311251fee9c9f49bcfd411cf
+  loghar_pooled:
+    refit: monthly
+    rolling_window: null
+    vix_lag: 0
+    config:
+      regressors: *id002
+      pooled: true
+      min_train: 500
+    hash: d87c54b5048e201e29cd886c254f258d5585c22216af399002f33934e7d7a790
+  loghar_roll:
+    refit: monthly
+    rolling_window: 1000
+    vix_lag: 0
+    config:
+      regressors: *id002
+      pooled: false
+      min_train: 500
+    hash: 49ea72766cb0709051717d72e16415b4bbac4ac869051d33d5666e4e74e8120b
+  lstm:
+    refit: annual
+    rolling_window: null
+    vix_lag: 0
+    config:
+      features:
+      - log_rv_d
+      - log_rv_w
+      - log_rv_m
+      - log_rv_q
+      - log_on
+      - log_gk
+      - ret
+      - abs_ret
+      - ret_neg
+      - ret_5
+      - ret_22
+      - mkt_log_rv_d
+      - mkt_log_rv_w
+      - mkt_log_rv_m
+      - mkt_log_rv_q
+      - log_vix
+      - dlog_vix_1
+      - dlog_vix_5
+      - log_iv
+      - vrp
+      - liq
+      - dow
+      - half_day
+      - rv_d_minus_q
+      - rv_w_minus_q
+      - rv_m_minus_q
+      - rv_minus_mkt
+      seq_len: 66
+      hidden: 32
+      layers: 1
+      dropout: 0.1
+      ticker_embedding: false
+      embedding_dim: 4
+      lr: 0.001
+      batch_size: 512
+      max_epochs: 100
+      patience: 10
+      n_seeds: 5
+      inner_val_sessions: 504
+      embargo: 5
+      seed: 20261114
+      device: auto
+    hash: b6c8a83c15b6955f40d2aa7ddefdf07e32da6f1eec3676c81d9958422ba25c8b
+  lstm_ticker:
+    refit: annual
+    rolling_window: null
+    vix_lag: 0
+    config:
+      features:
+      - log_rv_d
+      - log_rv_w
+      - log_rv_m
+      - log_rv_q
+      - log_on
+      - log_gk
+      - ret
+      - abs_ret
+      - ret_neg
+      - ret_5
+      - ret_22
+      - mkt_log_rv_d
+      - mkt_log_rv_w
+      - mkt_log_rv_m
+      - mkt_log_rv_q
+      - log_vix
+      - dlog_vix_1
+      - dlog_vix_5
+      - log_iv
+      - vrp
+      - liq
+      - dow
+      - half_day
+      - rv_d_minus_q
+      - rv_w_minus_q
+      - rv_m_minus_q
+      - rv_minus_mkt
+      seq_len: 66
+      hidden: 32
+      layers: 1
+      dropout: 0.1
+      ticker_embedding: true
+      embedding_dim: 4
+      lr: 0.001
+      batch_size: 512
+      max_epochs: 100
+      patience: 10
+      n_seeds: 5
+      inner_val_sessions: 504
+      embargo: 5
+      seed: 20261114
+      device: auto
+    hash: ee84c767552e01518b00fd594614534e0f25caffe725fadbad824009b3314366
+  lstm_vixlag1:
+    refit: annual
+    rolling_window: null
+    vix_lag: 1
+    config:
+      features:
+      - log_rv_d
+      - log_rv_w
+      - log_rv_m
+      - log_rv_q
+      - log_on
+      - log_gk
+      - ret
+      - abs_ret
+      - ret_neg
+      - ret_5
+      - ret_22
+      - mkt_log_rv_d
+      - mkt_log_rv_w
+      - mkt_log_rv_m
+      - mkt_log_rv_q
+      - log_vix
+      - dlog_vix_1
+      - dlog_vix_5
+      - log_iv
+      - vrp
+      - liq
+      - dow
+      - half_day
+      - rv_d_minus_q
+      - rv_w_minus_q
+      - rv_m_minus_q
+      - rv_minus_mkt
+      seq_len: 66
+      hidden: 32
+      layers: 1
+      dropout: 0.1
+      ticker_embedding: false
+      embedding_dim: 4
+      lr: 0.001
+      batch_size: 512
+      max_epochs: 100
+      patience: 10
+      n_seeds: 5
+      inner_val_sessions: 504
+      embargo: 5
+      seed: 20261114
+      device: auto
+    hash: 237cdceed0042a8a651144fce20cb5c65f80f8c1c1c26b87400ce8d81566307f
+  rm22:
+    refit: monthly
+    rolling_window: null
+    vix_lag: 0
+    config:
+      window_feature: log_rv_m
+    hash: 29d52890ef70b205b570e487ebbede4659b0e1a08b5a693a168ebf247f10b662

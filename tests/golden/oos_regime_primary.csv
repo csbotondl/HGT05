@@ -1,0 +1,4 @@
+target_proxy,loss,model,other,group,mean_diff,se,t_stat,p_value,n_dates
+gk,qlike,lgbm_log,loghar,high,-0.0188895,0.00531064,-3.55691,0.000381092,1542
+gk,qlike,lgbm_log,loghar,low,-0.00580872,0.00618332,-0.939419,0.347592,1438
+gk,qlike,lgbm_log,loghar,high-minus-low,-0.0130808,0.0099332,-1.31687,0.187983,2980

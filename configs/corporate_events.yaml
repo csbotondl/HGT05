@@ -1,0 +1,45 @@
+# Hand-maintained corporate events, checked against the data in reports/data_quality.md.
+# type: spinoff        -> Yahoo encodes the distribution as a fractional "stock split"; the implied
+#                         adjustment is approximate and leaves a spurious overnight gap on the
+#                         ex-date. treatment: drop_overnight (DECISIONS.md D-010).
+#       split          -> ordinary split / reverse split, fully adjusted by Yahoo. treatment: none.
+#       news           -> a large real move with a known cause. treatment: none (kept).
+# `yahoo_split` is the ratio Yahoo reports on that date (verified by the data-quality stage).
+events:
+  - {ticker: VZ,   date: 2006-11-20, type: spinoff, yahoo_split: 1.0381, treatment: drop_overnight, note: "Idearc (directories) spin-off"}
+  - {ticker: VZ,   date: 2008-04-01, type: spinoff, yahoo_split: 1.0047, treatment: drop_overnight, note: "FairPoint landline spin-off/merger"}
+  - {ticker: VZ,   date: 2010-07-02, type: spinoff, yahoo_split: 1.0662, treatment: drop_overnight, note: "Frontier landline spin-off/merger"}
+  - {ticker: DIS,  date: 2007-06-13, type: spinoff, yahoo_split: 1.0137, treatment: drop_overnight, note: "ABC Radio spin-off/merger with Citadel"}
+  - {ticker: COP,  date: 2012-05-01, type: spinoff, yahoo_split: 1.3118, treatment: drop_overnight, note: "Phillips 66 spin-off"}
+  - {ticker: DUK,  date: 2007-01-03, type: spinoff, yahoo_split: 1.7209, treatment: drop_overnight, note: "Spectra Energy spin-off"}
+  - {ticker: PFE,  date: 2020-11-17, type: spinoff, yahoo_split: 1.054,  treatment: drop_overnight, note: "Upjohn spin-off (Viatris)"}
+  - {ticker: MRK,  date: 2021-06-03, type: spinoff, yahoo_split: 1.048,  treatment: drop_overnight, note: "Organon spin-off"}
+  - {ticker: DUK,  date: 2012-07-03, type: split,   yahoo_split: 0.3333, treatment: none, note: "1-for-3 reverse split (Progress Energy merger)"}
+  - {ticker: NVDA, date: 2007-09-11, type: split,   yahoo_split: 1.5,    treatment: none, note: "3-for-2 split"}
+  - {ticker: AAPL, date: 2005-02-28, type: split,   yahoo_split: 2.0,    treatment: none, note: "2-for-1"}
+  - {ticker: AAPL, date: 2014-06-09, type: split,   yahoo_split: 7.0,    treatment: none, note: "7-for-1"}
+  - {ticker: AAPL, date: 2020-08-31, type: split,   yahoo_split: 4.0,    treatment: none, note: "4-for-1"}
+  - {ticker: NVDA, date: 2006-04-07, type: split,   yahoo_split: 2.0,    treatment: none, note: "2-for-1"}
+  - {ticker: NVDA, date: 2021-07-20, type: split,   yahoo_split: 4.0,    treatment: none, note: "4-for-1"}
+  - {ticker: NVDA, date: 2024-06-10, type: split,   yahoo_split: 10.0,   treatment: none, note: "10-for-1"}
+  - {ticker: AMZN, date: 2022-06-06, type: split,   yahoo_split: 20.0,   treatment: none, note: "20-for-1"}
+  - {ticker: KO,   date: 2012-08-13, type: split,   yahoo_split: 2.0,    treatment: none, note: "2-for-1"}
+  - {ticker: WMT,  date: 2024-02-26, type: split,   yahoo_split: 3.0,    treatment: none, note: "3-for-1"}
+  - {ticker: UNH,  date: 2005-05-31, type: split,   yahoo_split: 2.0,    treatment: none, note: "2-for-1"}
+  - {ticker: WFC,  date: 2006-08-14, type: split,   yahoo_split: 2.0,    treatment: none, note: "2-for-1"}
+  - {ticker: CAT,  date: 2005-07-14, type: split,   yahoo_split: 2.0,    treatment: none, note: "2-for-1"}
+  - {ticker: COP,  date: 2005-06-02, type: split,   yahoo_split: 2.0,    treatment: none, note: "2-for-1"}
+  - {ticker: FCX,  date: 2011-02-02, type: split,   yahoo_split: 2.0,    treatment: none, note: "2-for-1"}
+  # Large real moves whose cause is known (kept unchanged).
+  - {ticker: PFE,  date: 2006-12-04, type: news, treatment: none, note: "torcetrapib development halted"}
+  - {ticker: BA,   date: 2019-03-11, type: news, treatment: none, note: "737 MAX: Ethiopian Airlines crash (Mar 10)"}
+  - {ticker: PFE,  date: 2020-11-09, type: news, treatment: none, note: "COVID-19 vaccine efficacy announcement"}
+  - {ticker: NVDA, date: 2018-11-16, type: news, treatment: none, note: "earnings / guidance cut"}
+  - {ticker: NVDA, date: 2023-05-25, type: news, treatment: none, note: "earnings / AI guidance"}
+  - {ticker: AMZN, date: 2015-07-24, type: news, treatment: none, note: "earnings"}
+  - {ticker: WMT,  date: 2022-05-17, type: news, treatment: none, note: "earnings miss"}
+  - {ticker: WMT,  date: 2022-07-26, type: news, treatment: none, note: "profit warning (Jul 25 after close)"}
+  - {ticker: INTC, date: 2024-08-02, type: news, treatment: none, note: "earnings, layoffs, dividend suspended"}
+  - {ticker: UNH,  date: 2025-04-17, type: news, treatment: none, note: "earnings / guidance cut"}
+  - {ticker: UNH,  date: 2025-05-13, type: news, treatment: none, note: "CEO change, guidance suspended"}
+  - {ticker: INTC, date: 2025-09-18, type: news, treatment: none, note: "Nvidia investment announced"}

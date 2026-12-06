@@ -1,0 +1,25 @@
+ticker,date,stock_splits,type,treatment,note,in_yahoo,in_events,ratio_matches,ret,ret_on
+AAPL,2005-02-28,2,split,none,2-for-1,True,True,True,0.0081695222,0.0041486515
+UNH,2005-05-31,2,split,none,2-for-1,True,True,True,-0.0062586438,0.0054062726
+COP,2005-06-02,2,split,none,2-for-1,True,True,True,-0.0026366366,0.0058832864
+CAT,2005-07-14,2,split,none,2-for-1,True,True,True,0.021404161,0.0055935702
+NVDA,2006-04-07,2,split,none,2-for-1,True,True,True,-0.0026179232,-0.0042562947
+WFC,2006-08-14,2,split,none,2-for-1,True,True,True,-0.0041760414,0.021185037
+VZ,2006-11-20,1.0380551,spinoff,drop_overnight,Idearc (directories) spin-off,True,True,True,-0.0014063143,0.002910914
+DUK,2007-01-03,1.7208742,spinoff,drop_overnight,Spectra Energy spin-off,True,True,True,-0.0082382698,0.03571365
+DIS,2007-06-13,1.0136847,spinoff,drop_overnight,ABC Radio spin-off/merger with Citadel,True,True,True,0.0088129026,0.011802396
+NVDA,2007-09-11,1.5,split,none,3-for-2 split,True,True,True,0.021040852,0.012035737
+VZ,2008-04-01,1.0046515,spinoff,drop_overnight,FairPoint landline spin-off/merger,True,True,True,0.040743377,0.02446982
+VZ,2010-07-02,1.0662243,spinoff,drop_overnight,Frontier landline spin-off/merger,True,True,True,0.01606213,0.029400624
+FCX,2011-02-02,2,split,none,2-for-1,True,True,True,-0.013681154,-0.0030728106
+COP,2012-05-01,1.311791,spinoff,drop_overnight,Phillips 66 spin-off,True,True,True,0.034297207,0.023801688
+DUK,2012-07-03,0.33333333,split,none,1-for-3 reverse split (Progress Energy merger),True,True,True,-0.016602685,-0.0083387792
+KO,2012-08-13,2,split,none,2-for-1,True,True,True,-0.002414173,-0.0021596981
+AAPL,2014-06-09,7,split,none,7-for-1,True,True,True,0.015874514,0.0051447965
+AAPL,2020-08-31,4,split,none,4-for-1,True,True,True,0.033349829,0.021971081
+PFE,2020-11-17,1.054,spinoff,drop_overnight,Upjohn spin-off (Viatris),True,True,True,0.01742466,0.029833499
+MRK,2021-06-03,1.048,spinoff,drop_overnight,Organon spin-off,True,True,True,0.020710639,0.011331077
+NVDA,2021-07-20,4,split,none,4-for-1,True,True,True,-0.0089721987,-0.0026522145
+AMZN,2022-06-06,20,split,none,20-for-1,True,True,True,0.019746554,0.023425963
+WMT,2024-02-26,3,split,none,3-for-1,True,True,True,0.01828685,0.01020056
+NVDA,2024-06-10,10,split,none,10-for-1,True,True,True,0.0074338285,-0.0042940739

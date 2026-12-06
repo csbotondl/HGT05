@@ -1,0 +1,31 @@
+repos:
+  - repo: local
+    hooks:
+      - id: ruff
+        name: ruff
+        entry: uv run ruff check
+        language: system
+        types: [python]
+        exclude: ^(archive/|src/start_point/)
+      - id: ruff-format
+        name: ruff-format
+        entry: uv run ruff format --check
+        language: system
+        types: [python]
+        exclude: ^(archive/|src/start_point/)
+      - id: pyright
+        name: pyright
+        entry: uv run pyright
+        language: system
+        pass_filenames: false
+        types: [python]
+      - id: nbstripout
+        name: nbstripout
+        entry: uv run nbstripout
+        language: system
+        files: \.ipynb$
+      - id: large-files
+        name: block large files
+        entry: uv run python -m volproject.tools.check_large_files
+        language: system
+        exclude: ^data/  # the committed data snapshot is intentional; GitHub still caps files at 100 MB

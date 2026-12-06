@@ -1,0 +1,600 @@
+% Manuscript prepared for submission to the Journal of Forecasting (Wiley).
+% Every number in this file is taken from reports/tables/ (via reports/final_report.md).
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{setspace}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{threeparttable}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage[authoryear,round]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+
+\captionsetup{font=small,labelfont=bf}
+\onehalfspacing
+\graphicspath{{figures/}}
+
+\newcommand{\qlike}{\mathrm{QLIKE}}
+\newcommand{\RV}{RV}
+
+\title{Pre-registered evidence on machine learning for volatility forecasting:\\
+pooled LightGBM and LSTM against HAR and GARCH}
+\author{[Author name]\thanks{[Affiliation, address, e-mail.] The author thanks [acknowledgements].}}
+\date{[Date of submission]}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+We forecast the average variance of the next five trading days for SPY and 30 liquid US stocks with a rolling mean, HAR models, GARCH models, a pooled LightGBM model and a pooled LSTM. Specifications, hyperparameter searches, hypotheses and decision rules were fixed on data up to 2014 and committed before the out-of-sample period was opened; the models were then evaluated once on 2,980 forecast origins from January 2015 to November 2026 (92,380 forecasts per model). Pooled LightGBM has a 4.6\% lower QLIKE loss than per-ticker log-HAR (Diebold--Mariano $p<0.001$), but the gain disappears against a HAR model that also uses the VIX ($+1.1\%$, $p=0.486$), and it is not significantly larger in high-VIX regimes. Restricted to the three HAR regressors, LightGBM is worse than log-HAR, so its advantage comes from the information set rather than from nonlinearity. An LSTM on the same features attains the lowest loss and is the only model in the 90\% model confidence set ($-3.9\%$ against HAR-X, $p=0.002$), but this comparison was not pre-registered as primary and weakens when the VIX is lagged by one day ($-2.7\%$, $p=0.080$).
+\end{abstract}
+
+\noindent\textbf{Keywords:} volatility forecasting; HAR model; gradient boosting; LSTM; implied volatility; pre-registration; forecast evaluation
+
+\noindent\textbf{JEL classification:} C22, C45, C52, C53, G17
+
+\newpage
+
+%======================================================================
+\section{Introduction}
+%======================================================================
+
+Volatility forecasts enter option pricing, portfolio construction, risk limits and margin requirements, and the question of which models produce the best forecasts has a long history \citep{AndersenBollerslev1998,HansenLunde2005}. The heterogeneous autoregressive (HAR) model of \citet{Corsi2009}, a linear regression of future realised variance on its daily, weekly and monthly averages, has become the standard benchmark: it is simple, fast and hard to beat. Over the last decade a growing literature has asked whether machine-learning methods, in particular gradient-boosted trees and recurrent neural networks, can improve on it \citep[e.g.][]{Bucci2020,ChristensenSiggaardVeliyev2023}. The answers are mixed, and they are difficult to compare because studies differ in the benchmark, the information set given to each model, the loss function and, not least, in how many specifications were tried before the reported one.
+
+This paper contributes a deliberately conservative comparison. We forecast the average daily variance over the next five trading days for SPY and 30 large US stocks with nine main models: a 22-day rolling mean, three HAR variants, GARCH(1,1), GJR-GARCH, two pooled LightGBM models and a pooled LSTM. Three features of the design distinguish it from most of the literature.
+
+First, the study is \emph{pre-registered}. Hypotheses, verdict rules, model specifications, hyperparameter search settings and the evaluation code were written down and committed, with a cryptographic fingerprint of each model and dataset, before a single out-of-sample forecast existed. The out-of-sample period, 2015 to November 2026, was evaluated once. Every result outside three pre-specified primary tests is labelled exploratory, and the one comparison added after the evaluation is labelled post hoc. This addresses the specification-search problem that makes reported gains of flexible models hard to interpret \citep{HarveyLiuZhu2016,Nosek2018}.
+
+Second, the benchmark is matched to the information set. The machine-learning models see the VIX, market-wide variance, returns, liquidity and calendar variables; per-ticker log-HAR sees only past variance. We therefore pre-registered a second comparison against HAR-X, a log-HAR that also uses the VIX-implied variance and the negative part of the daily return, in the spirit of \citet{BuschChristensenNielsen2011} and \citet{PattonSheppard2015}. The gap between the two comparisons measures how much of a machine-learning gain is information rather than flexibility.
+
+Third, the forecasting pipeline is built against data leakage, which is easy to introduce in pooled panel forecasting with overlapping multi-day targets \citep{Kaufman2012,LopezDePrado2018}. All models run through one walk-forward engine; the four leakage rules (measurability of features, availability of targets, an embargo between training and validation blocks, and training-only fitting of every scaler, floor and smearing factor) are enforced by automated tests, and a model trained on shuffled targets is checked to perform worse than the rolling mean.
+
+The results are as follows. Pooled LightGBM with a log-variance objective beats per-ticker log-HAR by 4.6\% in QLIKE ($p<0.001$; H1 supported). Against HAR-X its difference is $+1.1\%$ and not significant ($p=0.486$): the gain disappears once the linear benchmark sees the VIX (H2 supported). The gain over log-HAR is larger on high-VIX days, but the difference between regimes is not significant (H3 not supported). Feature ablations point the same way: given only the three HAR regressors, LightGBM is 2.6\% \emph{worse} than log-HAR. The LSTM, given the same features as LightGBM, has the lowest loss of all models (QLIKE 0.2500), is the only member of the 90\% model confidence set \citep{HansenLundeNason2011}, beats HAR-X by 3.9\% ($p=0.002$) and LightGBM by 4.9\% ($p<0.001$). Because the LSTM comparison was not pre-registered as primary, and because its margin over HAR-X shrinks to 2.7\% ($p=0.080$) when the VIX is lagged by one day to remove a fifteen-minute timing advantage, we report it as a finding to replicate rather than a confirmed result.
+
+The rest of the paper is organised as follows. Section~\ref{sec:lit} reviews related work. Section~\ref{sec:data} describes the data and the forecast target, Section~\ref{sec:models} the models and Section~\ref{sec:design} the forecasting and evaluation design, including the pre-registered hypotheses. Section~\ref{sec:results} reports the main results, Section~\ref{sec:where} examines where and why the models differ, and Section~\ref{sec:robust} reports robustness checks. Section~\ref{sec:disc} discusses limitations and Section~\ref{sec:concl} concludes.
+
+%======================================================================
+\section{Related literature}\label{sec:lit}
+%======================================================================
+
+\paragraph{Econometric benchmarks.} GARCH models \citep{Bollerslev1986} and their asymmetric extension by \citet{GJR1993} forecast volatility from daily returns. \citet{AndersenBollerslev1998} showed that their apparent poor fit largely reflects noise in the squared-return proxy, and \citet{ABDL2003} established realised variance as a forecast target. The HAR model \citep{Corsi2009} captures the long memory of volatility with three averages of past variance and is the most common benchmark in the realised-volatility literature; extensions add jumps, signed returns \citep{PattonSheppard2015}, implied volatility \citep{BuschChristensenNielsen2011} or measurement-error corrections \citep{BollerslevPattonQuaedvlieg2016}. Implied volatility is known to carry information beyond past realised variance, so a HAR model that excludes it is a weaker benchmark than one that includes it.
+
+\paragraph{Machine learning.} \citet{GuKellyXiu2020} popularised the use of pooled machine-learning models on large financial panels. For volatility, \citet{Bucci2020} compares neural networks with HAR-type models, and \citet{ChristensenSiggaardVeliyev2023} find that machine-learning models with additional predictors improve on HAR, with much of the gain coming from the extra information. Our results agree with this last point for gradient boosting, and add a pre-registered test of it: against a linear model with the most important extra predictor, the VIX, LightGBM's gain vanishes.
+
+\paragraph{Forecast evaluation.} \citet{Patton2011} shows that QLIKE and squared error rank variance forecasts consistently when the target is an unbiased but noisy proxy, and that QLIKE is less sensitive to extreme observations. We use the \citet{DieboldMariano1995} test with the small-sample correction of \citet{HLN1997}, the model confidence set of \citet{HansenLundeNason2011}, and \citet{MincerZarnowitz1969} regressions. Pre-registration is standard in experimental sciences \citep{Nosek2018} and has been advocated in empirical finance as a response to data mining \citep{HarveyLiuZhu2016}, but it remains rare in forecasting comparisons.
+
+%======================================================================
+\section{Data and forecast target}\label{sec:data}
+%======================================================================
+
+\subsection{Data}
+
+We use daily open, high, low, close, adjusted close and volume from Yahoo Finance for SPY and 30 stocks from all eleven GICS sectors (Table~\ref{tab:universe}), and the daily VIX close from Cboe. The universe was fixed before this study began. Each series has 5,502 trading sessions from 3 January 2005 to 13 November 2026. All 30 stocks existed for the whole sample, so the universe is subject to survivorship bias, which we cannot correct with freely available data.
+
+\begin{table}[t]
+\centering\small
+\caption{Universe: SPY and 30 stocks.}\label{tab:universe}
+\begin{tabular}{ll}
+\toprule
+Sector & Tickers \\
+\midrule
+Information Technology & AAPL, MSFT, NVDA, INTC \\
+Communication Services & VZ, DIS \\
+Consumer Discretionary & AMZN, HD, MCD \\
+Consumer Staples & PG, KO, WMT \\
+Health Care & JNJ, PFE, UNH, MRK \\
+Financials & JPM, BAC, GS, WFC \\
+Industrials & CAT, BA, UPS \\
+Energy & XOM, CVX, COP \\
+Utilities & DUK, SO \\
+Materials & FCX \\
+Real Estate & AMT \\
+\midrule
+Index ETF & SPY \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Raw files are stored as a dated snapshot with SHA-256 hashes and never modified. Automated checks found no missing, duplicate or non-trading dates against the NYSE calendar. Of 3,444 ticker-days flagged for an extreme return or an unusual overnight gap, 1,434 were market-wide, 1,004 were accompanied by a volume spike, 16 were linked to a known corporate event and 990 remained unexplained; none was removed, because large moves are the object of study and none showed the signature of a data error. Yahoo encodes spin-offs as fractional splits, which leaves a spurious overnight gap on the ex-date; on the 8 affected ticker-days the overnight term of the variance proxy is set to zero. The Cboe and Yahoo VIX closes differ on 11 of 5,502 sessions; we use Cboe. Between two downloads four weeks apart, Yahoo rescaled adjusted closes by up to 1.44\% while daily returns changed by at most $2.0\times10^{-6}$; since every quantity in this study is built from returns and intraday price ratios, such revisions do not affect it.
+
+\subsection{Variance proxy and target}
+
+Without intraday data we measure daily variance with the squared overnight return plus the range-based estimator of \citet{GarmanKlass1980}:
+\begin{equation}\label{eq:proxy}
+\hat\sigma^2_t=\Bigl(\ln\frac{O_t}{C_{t-1}}\Bigr)^2+\tfrac12\Bigl(\ln\frac{H_t}{L_t}\Bigr)^2-(2\ln2-1)\Bigl(\ln\frac{C_t}{O_t}\Bigr)^2 ,
+\end{equation}
+where $O_t,H_t,L_t,C_t$ are the open, high, low and close of day $t$. The forecast target at origin $t$ is the average proxy over the next $h=5$ sessions,
+\begin{equation}\label{eq:target}
+\RV^{(h)}_t=\frac1h\sum_{j=1}^{h}\hat\sigma^2_{t+j}.
+\end{equation}
+The squared close-to-close return serves as a second, noisier proxy for robustness. Before logarithms are taken, the proxies are floored at a low quantile of their development-period values; the floor binds on 0.15\% of observations of the primary proxy.
+
+%======================================================================
+\section{Models}\label{sec:models}
+%======================================================================
+
+All models forecast $\RV^{(5)}_t$ from information available at the close of day $t$. Let $\RV^{d}_t$, $\RV^{w}_t$, $\RV^{m}_t$ and $\RV^{q}_t$ denote the averages of $\hat\sigma^2$ over the last 1, 5, 22 and 66 sessions.
+
+\paragraph{Rolling mean (RM22).} $\widehat{\RV}^{(5)}_t=\RV^{m}_t$.
+
+\paragraph{HAR.} Per ticker, in levels \citep{Corsi2009},
+\begin{equation}
+\RV^{(5)}_t=\beta_0+\beta_d\RV^{d}_t+\beta_w\RV^{w}_t+\beta_m\RV^{m}_t+\varepsilon_t ,
+\end{equation}
+and in logs (log-HAR, the primary benchmark),
+\begin{equation}
+\ln\RV^{(5)}_t=\beta_0+\beta_d\ln\RV^{d}_t+\beta_w\ln\RV^{w}_t+\beta_m\ln\RV^{m}_t+\varepsilon_t .
+\end{equation}
+\textit{HAR-X} adds the VIX-implied daily variance $IV_t=(\mathrm{VIX}_t/100)^2/252$ and the negative part of the daily return $r_t^-=\min(r_t,0)$:
+\begin{equation}
+\ln\RV^{(5)}_t=\beta_0+\beta_d\ln\RV^{d}_t+\beta_w\ln\RV^{w}_t+\beta_m\ln\RV^{m}_t+\gamma\ln IV_t+\delta r_t^-+\varepsilon_t .
+\end{equation}
+HAR models are estimated by OLS on an expanding window and refitted monthly. Forecasts from log models are mapped back to the variance scale with the smearing estimator of \citet{Duan1983}, $\widehat{\RV}=\exp(\widehat{\ln\RV})\cdot\frac1n\sum_i e^{\hat\varepsilon_i}$, computed on training residuals.
+
+\paragraph{GARCH.} GARCH(1,1) and GJR-GARCH(1,1,1) with Student-$t$ innovations and a constant mean are estimated on the last 2,000 daily returns of each ticker and refitted monthly. The forecast is the average of the one- to five-step-ahead conditional variances,
+\begin{equation}
+h_{t+j\mid t}=\omega+\Bigl(\alpha+\tfrac{\gamma}{2}+\beta\Bigr)h_{t+j-1\mid t}\quad(j\ge2),\qquad \widehat{\RV}^{(5)}_t=\frac15\sum_{j=1}^{5}h_{t+j\mid t},
+\end{equation}
+with $\gamma=0$ for GARCH(1,1).
+
+\paragraph{LightGBM.} A single gradient-boosted tree model \citep{Ke2017} is fitted to all 31 series jointly on 27 features in five groups: the log HAR components $\ln\RV^{d,w,m,q}_t$, the log overnight and Garman--Klass terms of day $t$; returns (daily, absolute, negative part, 5- and 22-day); the log HAR components of SPY as a market factor; the VIX (log level, 1- and 5-day changes, implied variance and the variance risk premium $\ln IV_t-\ln\RV^m_t$); log dollar volume relative to its 66-day mean; the day of the week and a half-day indicator; and relative features ($\ln\RV^{d,w,m}_t-\ln\RV^q_t$ and the ticker's $\ln\RV^m_t$ minus the market's). \textit{LGBM-log} minimises squared error on $\ln\RV^{(5)}_t$ and is mapped back with Duan's factor; \textit{LGBM-gamma} minimises the Gamma deviance on the variance scale, which equals twice the QLIKE loss. Hyperparameters (number of leaves, learning rate, minimum leaf size, feature and bagging fractions, $L_2$ penalty) are chosen by 60 trials of Optuna's tree-structured Parzen estimator \citep{Akiba2019} on the development period, with early stopping on the last two years of each training window. The model is refitted annually and re-tuned with the same search settings in 2018, 2021 and 2024, each time on data known at that date only.
+
+\paragraph{LSTM.} A single long short-term memory network \citep{HochreiterSchmidhuber1997} for all series reads the last 66 daily vectors of the same 27 features and predicts $\ln\RV^{(5)}_t$ through a linear head, trained on squared error. The architecture (one layer of 32 hidden units, dropout 0.1, sequence length 66) was selected on the development period from a grid of sequence lengths $\{22,66\}$, hidden sizes $\{32,64\}$, depths $\{1,2\}$ and dropout rates $\{0.1,0.3\}$. Five networks with different seeds are averaged in logs; the model is refitted annually.
+
+\medskip
+In addition to the nine main models, the evaluation includes pre-specified variants used for ablations and robustness: LightGBM with a ticker identifier, without VIX features, without relative features and with the three HAR regressors only; an LSTM with a ticker embedding; HAR, LightGBM and LSTM with the VIX lagged by one day; pooled and rolling-window log-HAR; GARCH forecasts linearly calibrated on training data; and LightGBM trained on shuffled targets.
+
+%======================================================================
+\section{Forecasting and evaluation design}\label{sec:design}
+%======================================================================
+
+\subsection{Walk-forward design and leakage controls}
+
+Every model runs through one walk-forward engine. At each refit date $T$ the model is fitted on the data known at $T$ and then produces forecasts for every origin until the next refit, with parameters held fixed. The development period ends on 31 December 2014; within it, 2013--2014 is the validation window on which hyperparameters and the LSTM architecture were chosen. The out-of-sample period contains the 2,980 forecast origins from 2 January 2015 to 6 November 2026, for which all five future sessions are observed, giving 92,380 forecasts per model.
+
+Four rules prevent look-ahead and are each checked by an automated test. (i) \emph{Measurability}: features at origin $t$ are recomputed from data truncated at $t$ and must be bitwise identical to those in the full feature set. (ii) \emph{Target availability}: at refit date $T$ a training row with origin $t$ is used only if $t+5\le T$, so that its five-day target is fully realised. (iii) \emph{Embargo}: five sessions separate every training block from the validation block that follows it. (iv) \emph{Training-only fitting}: scalers, smearing factors, floors, calibration maps and hyperparameters are estimated on training rows only. In addition, two alarms were defined before the evaluation: an out-of-sample $R^2$ above 0.9 on $\ln\RV$, or a machine-learning QLIKE more than 20\% below log-HAR, is treated as a leak until explained, and LightGBM trained on permuted targets must not beat RM22. No alarm fired; the shuffled-target model scores a QLIKE of 0.6531 against 0.3523 for RM22.
+
+\subsection{Pre-registration}
+
+Before any out-of-sample forecast was produced, we committed to version control a file of hypotheses and verdict rules and a freeze file recording, for every model, a hash of its specification and tuned settings, together with hashes of the datasets, the configuration and the software environment. The out-of-sample stages refuse to run unless the current code and data match the freeze. When the evaluation was run, no source, configuration or dependency file differed from the frozen commit. The three hypotheses are:
+
+\begin{description}
+\item[H1] LGBM-log has a lower mean QLIKE than per-ticker log-HAR.
+\item[H2] The gain of LGBM-log shrinks or disappears against HAR-X.
+\item[H3] The QLIKE gain of LGBM-log over log-HAR is larger on high-VIX days than on low-VIX days, where a day is ``high'' if the VIX at the origin exceeds the median VIX of all earlier calendar years.
+\end{description}
+
+Each hypothesis is decided by one primary test, with verdicts \emph{supported}, \emph{contradicted} or \emph{not supported} defined in advance from the sign of the differential and two-sided rejection at the 5\% level. For H2, ``supported (disappears)'' means that the test of LGBM-log against HAR-X does not reject or rejects in favour of HAR-X; ``supported (shrinks)'' means it rejects in favour of LGBM-log but with a smaller gain than against log-HAR. The primary comparison uses the Garman--Klass proxy, QLIKE loss, all 31 series pooled and the whole out-of-sample period. Everything else, including the LSTM, MSE, the second proxy, sub-periods, regimes, per-ticker results and ablations, is secondary: reported in full but not used to change a verdict, and not adjusted for multiplicity.
+
+\subsection{Losses and tests}
+
+The primary loss is
+\begin{equation}
+\qlike\bigl(\RV,\hat h\bigr)=\frac{\RV}{\hat h}-\ln\frac{\RV}{\hat h}-1,
+\end{equation}
+and the secondary loss is squared error, $(\RV-\hat h)^2$; both are robust to noise in the proxy in the sense of \citet{Patton2011}. We report $R^2=1-\sum L^{\text{model}}/\sum L^{\text{RM22}}$ for each loss.
+
+\paragraph{Panel Diebold--Mariano test.} For models $A$ and $B$, let $\bar d_t=\frac1N\sum_i\bigl(L^A_{it}-L^B_{it}\bigr)$ be the cross-sectional mean loss differential on date $t$. The statistic is $\bar d/\sqrt{\hat V/T}$ with a Newey--West \citep{NeweyWest1987} long-run variance $\hat V$ (Bartlett kernel, 10 lags), multiplied by the \citet{HLN1997} correction and compared with a $t_{T-1}$ distribution, two-sided. Because five-day targets overlap, $\bar d_t$ is autocorrelated up to at least lag 4. In simulations of MA(4) differentials with $T=2{,}900$, the nominal 5\% test rejected a true null 6.9\% of the time with 10 lags (8.8\% with 5 lags), so the test is somewhat liberal and $p$-values just below 0.05 are weak evidence. We also report a test on every fifth origin, where targets do not overlap.
+
+\paragraph{Regime and sub-period tests.} The daily differential is regressed on group dummies with a Newey--West covariance over the whole series; the H3 statistic is the high-minus-low contrast.
+
+\paragraph{Model confidence set.} The MCS of \citet{HansenLundeNason2011} at level 0.10 uses the range statistic and a moving-block bootstrap (block length 10, 1,000 replications), on the panel and per ticker.
+
+\paragraph{Mincer--Zarnowitz regressions.} We regress the realised target on the forecast, pooled over series, with \citet{DriscollKraay1998} standard errors (10 lags), and test $a=0,b=1$ on the variance scale. Because the variance-scale regression is dominated by the most volatile days, we also report the slope of the log-scale regression.
+
+\paragraph{Per-ticker tests.} Diebold--Mariano tests for each series are adjusted with \citet{Holm1979}'s procedure across the 31 series.
+
+%======================================================================
+\section{Results}\label{sec:results}
+%======================================================================
+
+\subsection{Forecast accuracy}
+
+Table~\ref{tab:losses} reports the out-of-sample losses. The LSTM has the lowest QLIKE (0.2500), followed by HAR-X (0.2601) and LGBM-log (0.2630). Log-HAR (0.2756) improves clearly on HAR in levels (0.2912), and both GARCH models (0.3132 and 0.3143) are far behind the HAR family on this target, although well ahead of the rolling mean (0.3523). On the variance-scale MSE the ranking is compressed and LGBM-gamma falls behind; this loss is dominated by a few extremely volatile days, chiefly March 2020. All models except HAR in levels under-forecast the mean realised variance slightly, by up to 12\%.
+
+\begin{table}[t]
+\centering\small
+\begin{threeparttable}
+\caption{Out-of-sample losses, primary proxy, 2015--2026.}\label{tab:losses}
+\begin{tabular}{lccccc}
+\toprule
+Model & QLIKE & $R^2$ (QLIKE) & $R^2$ (MSE) & MSE of logs$^{a}$ & Forecast / realised \\
+\midrule
+LSTM          & 0.2500 & 29.0\% & 25.6\% & 0.399 & 0.92 \\
+HAR-X         & 0.2601 & 26.2\% & 23.1\% & 0.435 & 0.96 \\
+LGBM-log      & 0.2630 & 25.3\% & 22.2\% & 0.433 & 0.92 \\
+LGBM-gamma    & 0.2728 & 22.6\% & 12.3\% & 0.455 & 0.88 \\
+log-HAR       & 0.2756 & 21.8\% & 22.2\% & 0.479 & 0.97 \\
+HAR (levels)  & 0.2912 & 17.3\% & 22.6\% & 0.544 & 1.00 \\
+GARCH         & 0.3132 & 11.1\% & 19.0\% & 0.497 & 0.94 \\
+GJR-GARCH     & 0.3143 & 10.8\% & 23.6\% & 0.492 & 0.94 \\
+RM22          & 0.3523 & 0.0\%  & 0.0\%  & 0.542 & 0.99 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item Note: 2,980 origins $\times$ 31 series. $R^2=1-\sum L^{\text{model}}/\sum L^{\text{RM22}}$. The last column is the mean forecast divided by the mean realised variance. $^{a}$Squared error of logs is not robust to proxy noise and is shown for reference only.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\subsection{The pre-registered tests}
+
+Table~\ref{tab:primary} reports the three primary tests. LGBM-log beats log-HAR by 4.6\% in QLIKE with a Diebold--Mariano statistic of $-4.34$ ($p<0.001$): H1 is supported. Against HAR-X the difference is $+1.1\%$ ($p=0.486$): the primary test does not reject, so by the pre-registered rule H2 is supported in its stronger form, the gain disappears. HAR-X itself beats log-HAR by 5.6\% ($p<0.001$), more than LightGBM does. With 5 instead of 10 lags the H1 and H2 statistics are $-3.93$ and $0.74$.
+
+\begin{table}[t]
+\centering\small
+\begin{threeparttable}
+\caption{Pre-registered primary tests.}\label{tab:primary}
+\begin{tabular}{llcccl}
+\toprule
+& Comparison & Rel.\ QLIKE diff. & DM stat. & $p$ & Verdict \\
+\midrule
+H1 & LGBM-log vs log-HAR & $-4.6\%$ & $-4.34$ & $<0.001$ & supported \\
+H2 & LGBM-log vs HAR-X   & $+1.1\%$ & $0.70$  & $0.486$  & supported (disappears) \\
+H3 & high$-$low VIX$^{a}$ & $-0.0131^{b}$ & $-1.32$ & $0.188$ & not supported \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item Note: Panel Diebold--Mariano test on the daily cross-sectional mean QLIKE differential, Newey--West variance with 10 lags, HLN correction, two-sided. Negative values favour the first model. $^{a}$Differential of LGBM-log against log-HAR. $^{b}$In QLIKE units.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+For H3, the mean differential of LGBM-log against log-HAR is $-0.0189$ on the 1,542 high-VIX days ($p<0.001$) and $-0.0058$ on the 1,438 low-VIX days ($p=0.348$). The gain is therefore concentrated on high-VIX days in point terms, but the contrast of $-0.0131$ is not significant ($p=0.188$), and one regime being significant while the other is not is not evidence that they differ. H3 is not supported.
+
+Figure~\ref{fig:cum} shows the cumulative daily mean QLIKE differential against log-HAR. LightGBM's advantage accumulates steadily. HAR-X gains much of its advantage in two short episodes, in the second half of 2015 and at the onset of the pandemic in early 2020, and little after 2023. The LSTM tracks HAR-X until 2020 and keeps gaining afterwards.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{oos_cumulative_qlike.png}
+\caption{Cumulative daily mean QLIKE differential against log-HAR, out of sample. A falling line means the model beats log-HAR. harx: HAR-X; lgbm\_log: LGBM-log; lstm: LSTM.}\label{fig:cum}
+\end{figure}
+
+\subsection{Exploratory comparisons}
+
+Table~\ref{tab:dm} compares every model with log-HAR and reports the other pre-specified pairs. These tests are exploratory and unadjusted for multiplicity. The LSTM beats HAR-X by 3.9\% ($p=0.002$) and LGBM-log by 4.9\% ($p<0.001$). LGBM-gamma is not significantly better than log-HAR and is worse than LGBM-log ($+3.7\%$, $p=0.004$), even though its objective is proportional to the evaluation loss. Both GARCH models lose to log-HAR by 13--14\%; linear calibration does not help them out of sample.
+
+\begin{table}[t]
+\centering\small
+\begin{threeparttable}
+\caption{Exploratory Diebold--Mariano tests, QLIKE.}\label{tab:dm}
+\begin{tabular}{llccc}
+\toprule
+Model & Against & Rel.\ diff. & DM stat. & $p$ \\
+\midrule
+LSTM & log-HAR & $-9.3\%$ & $-5.63$ & $<0.001$ \\
+LSTM + ticker embedding & log-HAR & $-9.2\%$ & $-4.96$ & $<0.001$ \\
+HAR-X & log-HAR & $-5.6\%$ & $-3.81$ & $<0.001$ \\
+LGBM-log + ticker ID & log-HAR & $-5.2\%$ & $-4.96$ & $<0.001$ \\
+LGBM-log & log-HAR & $-4.6\%$ & $-4.34$ & $<0.001$ \\
+LGBM-gamma & log-HAR & $-1.0\%$ & $-0.68$ & $0.497$ \\
+log-HAR, pooled & log-HAR & $+2.1\%$ & $2.14$ & $0.032$ \\
+log-HAR, rolling window & log-HAR & $+4.7\%$ & $1.10$ & $0.271$ \\
+HAR (levels) & log-HAR & $+5.7\%$ & $4.11$ & $<0.001$ \\
+GARCH & log-HAR & $+13.6\%$ & $5.60$ & $<0.001$ \\
+GJR-GARCH & log-HAR & $+14.1\%$ & $6.48$ & $<0.001$ \\
+GARCH, calibrated & log-HAR & $+15.1\%$ & $3.42$ & $<0.001$ \\
+GJR-GARCH, calibrated & log-HAR & $+16.3\%$ & $4.31$ & $<0.001$ \\
+RM22 & log-HAR & $+27.8\%$ & $6.79$ & $<0.001$ \\
+LGBM, shuffled targets & log-HAR & $+137.0\%$ & $6.46$ & $<0.001$ \\
+\midrule
+LGBM-gamma & HAR-X & $+4.9\%$ & $1.93$ & $0.053$ \\
+LSTM & HAR-X & $-3.9\%$ & $-3.05$ & $0.002$ \\
+LSTM & LGBM-log & $-4.9\%$ & $-3.75$ & $<0.001$ \\
+LGBM-gamma & LGBM-log & $+3.7\%$ & $2.87$ & $0.004$ \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item Note: Panel Diebold--Mariano tests as in Table~\ref{tab:primary}. Relative difference: mean loss of the first model minus that of the second, divided by the latter; negative values favour the first model. $p$-values are not adjusted for multiplicity.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+Table~\ref{tab:mcs} reports the model confidence set and per-ticker comparisons. On the panel, the 90\% MCS contains the LSTM alone; HAR-X and LGBM-log are excluded with $p=0.003$. Per ticker, the LSTM is in the confidence set for 30 of 31 series, HAR-X for 23 and LGBM-log for 15. Against log-HAR, the LSTM has a lower loss for all 31 series (significantly so for 14 after Holm's correction), HAR-X for 30 (11) and LGBM-log for 25 (4). No machine-learning or HAR-X forecast is significantly worse than log-HAR for any series.
+
+\begin{table}[t]
+\centering\small
+\begin{threeparttable}
+\caption{Model confidence set and per-ticker comparisons with log-HAR.}\label{tab:mcs}
+\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{3}{c}{Model confidence set (90\%)} & \multicolumn{3}{c}{Per ticker vs log-HAR} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Model & MCS $p$ & In panel set & Tickers in set & Lower loss & Sig.\ lower & Sig.\ higher \\
+\midrule
+LSTM & 1.000 & yes & 30 & 31 & 14 & 0 \\
+HAR-X & 0.003 & no & 23 & 30 & 11 & 0 \\
+LGBM-log & 0.003 & no & 15 & 25 & 4 & 0 \\
+LGBM-gamma & 0.003 & no & 9 & 18 & 1 & 0 \\
+log-HAR & 0.001 & no & 7 & -- & -- & -- \\
+HAR (levels) & 0.000 & no & 5 & 4 & 0 & 8 \\
+GARCH & 0.000 & no & 1 & 0 & 0 & 4 \\
+GJR-GARCH & 0.000 & no & 3 & 1 & 0 & 4 \\
+RM22 & 0.000 & no & 0 & 0 & 0 & 31 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item Note: MCS with the range statistic, block bootstrap (block 10, 1,000 replications). Per-ticker significance from Diebold--Mariano tests with Holm's correction across the 31 series at the 5\% level.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\subsection{Calibration}
+
+Table~\ref{tab:mz} reports Mincer--Zarnowitz regressions. On the variance scale, slopes are imprecise because the regression is dominated by the most volatile days; the joint test of an unbiased forecast rejects for RM22, the GARCH models and, marginally, HAR-X. In logs, the machine-learning slopes are close to one (1.021 for both LGBM-log and the LSTM, not significantly different from one), whereas log-HAR, HAR-X and the GARCH models have slopes significantly below one, meaning that their forecasts vary too much relative to the outcome. The LSTM has the highest log-scale $R^2$ (0.634), followed by LGBM-log (0.607) and HAR-X (0.603).
+
+\begin{table}[t]
+\centering\small
+\begin{threeparttable}
+\caption{Mincer--Zarnowitz regressions, pooled over series.}\label{tab:mz}
+\begin{tabular}{lccccc}
+\toprule
+& \multicolumn{2}{c}{Levels} & \multicolumn{3}{c}{Logs} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}
+Model & Slope (s.e.) & $p$: $a=0,b=1$ & Slope (s.e.) & $p$: $b=1$ & $R^2$ \\
+\midrule
+RM22 & 0.63 (0.15) & $<0.001$ & 0.786 (0.022) & $<0.001$ & 0.508 \\
+HAR (levels) & 0.94 (0.13) & 0.673 & 0.979 (0.021) & 0.310 & 0.536 \\
+log-HAR & 1.07 (0.17) & 0.896 & 0.944 (0.020) & 0.004 & 0.575 \\
+HAR-X & 0.88 (0.08) & 0.046 & 0.962 (0.017) & 0.029 & 0.603 \\
+GARCH & 0.91 (0.16) & 0.019 & 0.883 (0.020) & $<0.001$ & 0.532 \\
+GJR-GARCH & 0.91 (0.15) & 0.010 & 0.871 (0.019) & $<0.001$ & 0.535 \\
+LGBM-log & 1.18 (0.20) & 0.317 & 1.021 (0.020) & 0.288 & 0.607 \\
+LGBM-gamma & 1.39 (0.26) & 0.125 & 1.053 (0.024) & 0.029 & 0.588 \\
+LSTM & 1.25 (0.22) & 0.283 & 1.021 (0.019) & 0.275 & 0.634 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item Note: Pooled OLS of the realised target on the forecast with Driscoll--Kraay standard errors (10 lags). In logs only the slope is tested, since a calibrated mean forecast does not imply a zero intercept in logs.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+The LSTM result is not an artefact of a lucky seed: the five single-seed forecasts have QLIKE between 0.2506 and 0.2563 (standard deviation 0.0023), all below HAR-X's 0.2601, and the ensemble scores 0.2500.
+
+%======================================================================
+\section{Where and why}\label{sec:where}
+%======================================================================
+
+\subsection{Sub-periods and regimes}
+
+Table~\ref{tab:sub} splits the out-of-sample period. The LSTM has the lowest QLIKE in every sub-period. HAR-X's advantage over log-HAR is concentrated in 2015--2019 and 2022; in 2020, the year with the largest losses for all models, its point gain is the largest but imprecise. LightGBM's advantage over log-HAR is largest and most precise in 2023--2026, when HAR-X's advantage is small and insignificant. In 2021 no model differs significantly from log-HAR.
+
+\begin{table}[t]
+\centering\small
+\begin{threeparttable}
+\caption{QLIKE by sub-period and mean differential against log-HAR.}\label{tab:sub}
+\begin{tabular}{lccccc}
+\toprule
+Model & 2015--2019 & 2020 & 2021 & 2022 & 2023--2026 \\
+\midrule
+\multicolumn{6}{l}{\emph{Panel A: QLIKE}}\\
+LSTM & 0.2775 & 0.3439 & 0.2002 & 0.1392 & 0.2314 \\
+HAR-X & 0.2791 & 0.3485 & 0.2114 & 0.1481 & 0.2541 \\
+LGBM-log & 0.2879 & 0.3920 & 0.2108 & 0.1483 & 0.2403 \\
+log-HAR & 0.2979 & 0.4030 & 0.2090 & 0.1606 & 0.2604 \\
+LGBM-gamma & 0.2996 & 0.4332 & 0.2071 & 0.1516 & 0.2445 \\
+HAR (levels) & 0.3167 & 0.4218 & 0.2169 & 0.1730 & 0.2739 \\
+GJR-GARCH & 0.3266 & 0.5344 & 0.2464 & 0.2115 & 0.2851 \\
+GARCH & 0.3326 & 0.5249 & 0.2258 & 0.2116 & 0.2815 \\
+RM22 & 0.3812 & 0.6033 & 0.2498 & 0.2022 & 0.3145 \\
+\midrule
+\multicolumn{6}{l}{\emph{Panel B: mean QLIKE differential against log-HAR ($p$-value)}}\\
+HAR-X & $-0.0188$ & $-0.0545$ & $0.0023$ & $-0.0125$ & $-0.0063$ \\
+ & ($<0.001$) & (0.153) & (0.491) & (0.011) & (0.104) \\
+LGBM-log & $-0.0100$ & $-0.0110$ & $0.0017$ & $-0.0123$ & $-0.0201$ \\
+ & (0.083) & (0.238) & (0.787) & (0.084) & ($<0.001$) \\
+LSTM & $-0.0203$ & $-0.0591$ & $-0.0088$ & $-0.0214$ & $-0.0290$ \\
+ & (0.002) & (0.101) & (0.061) & (0.009) & ($<0.001$) \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item Note: 2023--2026 ends on 6 November 2026. $p$-values from a regression of the daily differential on sub-period dummies with a Newey--West covariance (10 lags).
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+By VIX regime, the HAR family and the machine-learning models have lower QLIKE on high-VIX days than on low-VIX days (LSTM 0.2315 against 0.2699; HAR-X 0.2449 against 0.2764; LGBM-log 0.2476 against 0.2796), while the GARCH models and RM22 do worse on high-VIX days (GARCH 0.3194 against 0.3065; RM22 0.3618 against 0.3420). Models that use past variance at several horizons or the VIX therefore adapt faster to turbulent periods than models driven by a single smoothing recursion.
+
+\subsection{What drives the LightGBM forecast}
+
+Figure~\ref{fig:shap} reports mean absolute SHAP values \citep{LundbergLee2017} of LGBM-log, computed on the validation block of each annual refit and averaged over refits. The weekly, quarterly and monthly log variance account for 20.8\%, 19.0\% and 15.1\% of the total, the day's Garman--Klass term for 8.5\%, the market's quarterly log variance for 6.4\% and the log VIX for 5.9\%. The model therefore relies mainly on the HAR information, supplemented by market-wide and implied volatility.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{oos_shap_importance.png}
+\caption{Mean absolute SHAP values of LGBM-log on each refit's validation block, averaged over the refits.}\label{fig:shap}
+\end{figure}
+
+Feature ablations, reported against log-HAR, quantify the role of the information set. With all features LGBM-log is 4.6\% better than log-HAR; without the VIX features 2.6\% better; without the relative features 4.4\% better; with a ticker identifier 5.2\% better; and with only the three HAR regressors 2.6\% \emph{worse} ($p<0.001$). Given the same inputs as log-HAR, the tree ensemble does not improve on the linear model; its advantage comes from the wider feature set, of which the VIX features are a large part. Two qualifications apply. The ablations reuse hyperparameters tuned for the full feature set, which handicaps the three-feature model. And the conclusion concerns LightGBM, not machine learning in general: the LSTM, given the same 27 features, beats LightGBM by 4.9\%. Because a pooled LightGBM model sees each origin as an independent row, while the LSTM reads 66 days of feature history, one interpretation is that the LSTM extracts information from the path of the features that the hand-built HAR averages do not summarise; our design does not isolate this mechanism.
+
+%======================================================================
+\section{Robustness}\label{sec:robust}
+%======================================================================
+
+Table~\ref{tab:robust} repeats the key comparisons under alternative choices. On the noisier squared-return proxy, LightGBM's gain over log-HAR is larger ($-7.4\%$) and the comparison with HAR-X remains insignificant. Under squared-error loss no difference is significant, reflecting the dominance of a few extreme days in this loss. On the non-overlapping sample of every fifth origin, where the Diebold--Mariano test has no overlap-induced size distortion, the conclusions are unchanged: LGBM-log beats log-HAR ($p=0.004$), does not differ from HAR-X ($p=0.716$), and the LSTM beats HAR-X ($p<0.001$).
+
+\begin{table}[t]
+\centering\small
+\begin{threeparttable}
+\caption{Robustness of the key comparisons (relative QLIKE difference, $p$-value).}\label{tab:robust}
+\begin{tabular}{lccc}
+\toprule
+Check & LGBM-log vs log-HAR & LGBM-log vs HAR-X & LSTM vs HAR-X \\
+\midrule
+Main result (QLIKE, 10 lags) & $-4.6\%$ ($<0.001$) & $+1.1\%$ (0.486) & $-3.9\%$ (0.002) \\
+Squared-return proxy & $-7.4\%$ ($<0.001$) & $-0.7\%$ (0.394) & $-3.3\%$ (0.001) \\
+Squared-error loss & $-0.1\%$ (0.975) & $+1.2\%$ (0.797) & $-3.3\%$ (0.334) \\
+Every 5th origin only & $-7.3\%$ (0.004) & $+0.6\%$ (0.716) & $-5.6\%$ ($<0.001$) \\
+VIX lagged one day$^{a}$ & $-3.1\%$ (0.014) & $+1.1\%$ (0.495)$^{b}$ & $-2.7\%$ (0.080)$^{b}$ \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item Note: $^{a}$VIX lagged one day in every model that uses it. $^{b}$Post hoc: comparison added after the out-of-sample evaluation, using the frozen forecasts and test code; only the choice of pair is new.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\paragraph{VIX timing.} The Cboe VIX close is published fifteen minutes after the stock market close, so the main specifications, which use the same-day VIX, have a small timing advantage that a forecaster acting at the stock close would not have. The pre-registered variants with the VIX lagged one day lose some accuracy: HAR-X by 1.5\% ($p=0.007$), LGBM-log by 1.5\% ($p=0.053$) and the LSTM by 2.8\% ($p=0.012$). Against log-HAR, lagged-VIX HAR-X, LGBM-log and LSTM are 4.2\%, 3.1\% and 6.8\% better. A post-hoc comparison with lagged VIX in both models leaves H1 and H2 unchanged in direction (LGBM-log against HAR-X $+1.1\%$, $p=0.495$), but reduces the LSTM's margin over HAR-X to $-2.7\%$ with $p=0.080$. The LSTM's advantage is thus partly a product of VIX timing and is not significant at conventional levels once that is removed.
+
+\paragraph{Benchmark choices.} A log-HAR estimated on a rolling window of 1,000 days is 4.7\% worse than the expanding-window version ($p=0.271$), and a pooled log-HAR is 2.1\% worse ($p=0.032$), so the primary benchmark is not handicapped by these choices. GARCH models are estimated on daily returns and might be disadvantaged on a range-based target; on the squared-return proxy they score 0.5171 (GARCH) and 0.5157 (GJR) against 0.5232 for log-HAR, so on their natural target they are slightly better than log-HAR. Their poor ranking on the primary proxy therefore reflects mainly the choice of target. Linearly calibrated GARCH forecasts score 0.3172 and 0.3206 on the primary proxy, slightly worse than the uncalibrated ones.
+
+\paragraph{Validation versus out-of-sample performance.} On the 2013--2014 validation window, LGBM-log was 11\% better than log-HAR and 4.2\% better than HAR-X. Out of sample the gains are 4.6\% and $-1.1\%$. Because hyperparameters were tuned on that window, these validation numbers are optimistic, and the shrinkage illustrates why reported gains of tuned machine-learning models should be judged on untouched data.
+
+%======================================================================
+\section{Discussion and limitations}\label{sec:disc}
+%======================================================================
+
+The main finding concerns the benchmark more than the machine-learning model. A pooled LightGBM model with 27 features beats the standard log-HAR benchmark, but no more than a two-regressor extension of that benchmark with the VIX and the negative return. Studies that report machine-learning gains over a HAR that sees only past realised variance may therefore be measuring the value of implied volatility and other information rather than the value of flexible function approximation. This is consistent with the findings of \citet{ChristensenSiggaardVeliyev2023} on the role of additional predictors, and the pre-registered H2 test makes the point formally.
+
+The LSTM result points in the other direction: with the same features, a recurrent network had a lower loss than both LightGBM and HAR-X in every sub-period, and a lower loss than log-HAR for every series. We regard this as a hypothesis for future pre-registered work rather than as a finding of this paper, for three reasons. It was not the primary pre-registered comparison; its margin over HAR-X is not significant once the VIX timing advantage is removed; and the architecture was selected among candidates whose validation losses differed by less than seed noise.
+
+Several limitations apply. (i) \emph{Universe}: 31 large, liquid US series that all survived the sample; delisted firms, which have the most extreme volatility, are absent, and the results may not carry over to smaller stocks or other markets. (ii) \emph{Daily data}: the target is built from four prices a day. Intraday realised variance would be a less noisy target and could change the ranking, in particular for HAR models, which were designed for it. (iii) \emph{Test size}: with overlapping targets the Diebold--Mariano test is somewhat liberal; the non-overlapping sample confirms the main conclusions, and the many exploratory tests are not adjusted for multiplicity. (iv) \emph{Fitting choices}: LightGBM uses one seed, smearing factors come from in-sample residuals, and LSTM training on the GPU is not bitwise reproducible, although the seed spread is small relative to the differences between models. (v) \emph{Horizon}: we study one horizon of five trading days.
+
+%======================================================================
+\section{Conclusion}\label{sec:concl}
+%======================================================================
+
+In a pre-registered out-of-sample comparison over almost twelve years and 31 US series, a pooled LightGBM model forecasts five-day variance 4.6\% better than per-ticker log-HAR in QLIKE, but a log-HAR that also sees the VIX and the negative return does as well. Restricted to the HAR inputs, LightGBM is worse than the linear model. For gradient boosting, the information set matters more than the flexibility of the model. A pooled LSTM on the same features achieves the lowest loss and is the only model in the 90\% model confidence set, but this result was not the pre-registered primary comparison and is sensitive to the timing of the VIX; it should be tested on new data. For applied forecasters, the practical recommendation is that HAR-X, a two-regressor extension of log-HAR, is a strong and transparent benchmark against which machine-learning volatility forecasts should be judged.
+
+\section*{Data and code availability}
+Price data are from Yahoo Finance and VIX data from Cboe; both are publicly available. The code, the pre-registration file, the freeze file with model and data hashes, and all result tables are available [repository link to be added]. The raw data snapshot used for this paper can be obtained from the author on request.
+
+\section*{Conflict of interest}
+The author declares no conflict of interest.
+
+%======================================================================
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1pt}\small
+
+\bibitem[Akiba et~al.(2019)]{Akiba2019}
+Akiba, T., Sano, S., Yanase, T., Ohta, T., \& Koyama, M. (2019). Optuna: A next-generation hyperparameter optimization framework. In \emph{Proceedings of the 25th ACM SIGKDD International Conference on Knowledge Discovery \& Data Mining} (pp.~2623--2631).
+
+\bibitem[Andersen and Bollerslev(1998)]{AndersenBollerslev1998}
+Andersen, T.~G., \& Bollerslev, T. (1998). Answering the skeptics: Yes, standard volatility models do provide accurate forecasts. \emph{International Economic Review}, 39(4), 885--905.
+
+\bibitem[Andersen et~al.(2003)]{ABDL2003}
+Andersen, T.~G., Bollerslev, T., Diebold, F.~X., \& Labys, P. (2003). Modeling and forecasting realized volatility. \emph{Econometrica}, 71(2), 579--625.
+
+\bibitem[Bollerslev(1986)]{Bollerslev1986}
+Bollerslev, T. (1986). Generalized autoregressive conditional heteroskedasticity. \emph{Journal of Econometrics}, 31(3), 307--327.
+
+\bibitem[Bollerslev et~al.(2016)]{BollerslevPattonQuaedvlieg2016}
+Bollerslev, T., Patton, A.~J., \& Quaedvlieg, R. (2016). Exploiting the errors: A simple approach for improved volatility forecasting. \emph{Journal of Econometrics}, 192(1), 1--18.
+
+\bibitem[Bucci(2020)]{Bucci2020}
+Bucci, A. (2020). Realized volatility forecasting with neural networks. \emph{Journal of Financial Econometrics}, 18(3), 502--531.
+
+\bibitem[Busch et~al.(2011)]{BuschChristensenNielsen2011}
+Busch, T., Christensen, B.~J., \& Nielsen, M.~{\O}. (2011). The role of implied volatility in forecasting future realized volatility and jumps in foreign exchange, stock, and bond markets. \emph{Journal of Econometrics}, 160(1), 48--57.
+
+\bibitem[Christensen et~al.(2023)]{ChristensenSiggaardVeliyev2023}
+Christensen, K., Siggaard, M., \& Veliyev, B. (2023). A machine learning approach to volatility forecasting. \emph{Journal of Financial Econometrics}, 21(5), 1680--1727.
+
+\bibitem[Corsi(2009)]{Corsi2009}
+Corsi, F. (2009). A simple approximate long-memory model of realized volatility. \emph{Journal of Financial Econometrics}, 7(2), 174--196.
+
+\bibitem[Diebold and Mariano(1995)]{DieboldMariano1995}
+Diebold, F.~X., \& Mariano, R.~S. (1995). Comparing predictive accuracy. \emph{Journal of Business \& Economic Statistics}, 13(3), 253--263.
+
+\bibitem[Driscoll and Kraay(1998)]{DriscollKraay1998}
+Driscoll, J.~C., \& Kraay, A.~C. (1998). Consistent covariance matrix estimation with spatially dependent panel data. \emph{Review of Economics and Statistics}, 80(4), 549--560.
+
+\bibitem[Duan(1983)]{Duan1983}
+Duan, N. (1983). Smearing estimate: A nonparametric retransformation method. \emph{Journal of the American Statistical Association}, 78(383), 605--610.
+
+\bibitem[Garman and Klass(1980)]{GarmanKlass1980}
+Garman, M.~B., \& Klass, M.~J. (1980). On the estimation of security price volatilities from historical data. \emph{Journal of Business}, 53(1), 67--78.
+
+\bibitem[Glosten et~al.(1993)]{GJR1993}
+Glosten, L.~R., Jagannathan, R., \& Runkle, D.~E. (1993). On the relation between the expected value and the volatility of the nominal excess return on stocks. \emph{Journal of Finance}, 48(5), 1779--1801.
+
+\bibitem[Gu et~al.(2020)]{GuKellyXiu2020}
+Gu, S., Kelly, B., \& Xiu, D. (2020). Empirical asset pricing via machine learning. \emph{Review of Financial Studies}, 33(5), 2223--2273.
+
+\bibitem[Hansen and Lunde(2005)]{HansenLunde2005}
+Hansen, P.~R., \& Lunde, A. (2005). A forecast comparison of volatility models: Does anything beat a GARCH(1,1)? \emph{Journal of Applied Econometrics}, 20(7), 873--889.
+
+\bibitem[Hansen et~al.(2011)]{HansenLundeNason2011}
+Hansen, P.~R., Lunde, A., \& Nason, J.~M. (2011). The model confidence set. \emph{Econometrica}, 79(2), 453--497.
+
+\bibitem[Harvey et~al.(2016)]{HarveyLiuZhu2016}
+Harvey, C.~R., Liu, Y., \& Zhu, H. (2016). \ldots and the cross-section of expected returns. \emph{Review of Financial Studies}, 29(1), 5--68.
+
+\bibitem[Harvey et~al.(1997)]{HLN1997}
+Harvey, D., Leybourne, S., \& Newbold, P. (1997). Testing the equality of prediction mean squared errors. \emph{International Journal of Forecasting}, 13(2), 281--291.
+
+\bibitem[Hochreiter and Schmidhuber(1997)]{HochreiterSchmidhuber1997}
+Hochreiter, S., \& Schmidhuber, J. (1997). Long short-term memory. \emph{Neural Computation}, 9(8), 1735--1780.
+
+\bibitem[Holm(1979)]{Holm1979}
+Holm, S. (1979). A simple sequentially rejective multiple test procedure. \emph{Scandinavian Journal of Statistics}, 6(2), 65--70.
+
+\bibitem[Kaufman et~al.(2012)]{Kaufman2012}
+Kaufman, S., Rosset, S., Perlich, C., \& Stitelman, O. (2012). Leakage in data mining: Formulation, detection, and avoidance. \emph{ACM Transactions on Knowledge Discovery from Data}, 6(4), 1--21.
+
+\bibitem[Ke et~al.(2017)]{Ke2017}
+Ke, G., Meng, Q., Finley, T., Wang, T., Chen, W., Ma, W., Ye, Q., \& Liu, T.-Y. (2017). LightGBM: A highly efficient gradient boosting decision tree. In \emph{Advances in Neural Information Processing Systems 30} (pp.~3146--3154).
+
+\bibitem[L\'opez de Prado(2018)]{LopezDePrado2018}
+L\'opez de Prado, M. (2018). \emph{Advances in Financial Machine Learning}. Hoboken, NJ: Wiley.
+
+\bibitem[Lundberg and Lee(2017)]{LundbergLee2017}
+Lundberg, S.~M., \& Lee, S.-I. (2017). A unified approach to interpreting model predictions. In \emph{Advances in Neural Information Processing Systems 30} (pp.~4765--4774).
+
+\bibitem[Mincer and Zarnowitz(1969)]{MincerZarnowitz1969}
+Mincer, J., \& Zarnowitz, V. (1969). The evaluation of economic forecasts. In J.~Mincer (Ed.), \emph{Economic Forecasts and Expectations} (pp.~3--46). New York: NBER.
+
+\bibitem[Newey and West(1987)]{NeweyWest1987}
+Newey, W.~K., \& West, K.~D. (1987). A simple, positive semi-definite, heteroskedasticity and autocorrelation consistent covariance matrix. \emph{Econometrica}, 55(3), 703--708.
+
+\bibitem[Nosek et~al.(2018)]{Nosek2018}
+Nosek, B.~A., Ebersole, C.~R., DeHaven, A.~C., \& Mellor, D.~T. (2018). The preregistration revolution. \emph{Proceedings of the National Academy of Sciences}, 115(11), 2600--2606.
+
+\bibitem[Patton(2011)]{Patton2011}
+Patton, A.~J. (2011). Volatility forecast comparison using imperfect volatility proxies. \emph{Journal of Econometrics}, 160(1), 246--256.
+
+\bibitem[Patton and Sheppard(2015)]{PattonSheppard2015}
+Patton, A.~J., \& Sheppard, K. (2015). Good volatility, bad volatility: Signed jumps and the persistence of volatility. \emph{Review of Economics and Statistics}, 97(3), 683--697.
+
+\end{thebibliography}
+
+%======================================================================
+\appendix
+\section{Tuned settings and software}\label{app:settings}
+%======================================================================
+
+\begin{table}[h]
+\centering\small
+\caption{LightGBM settings selected on the development period (fit to 2014, validation 2013--2014).}\label{tab:lgbm}
+\begin{tabular}{lcc}
+\toprule
+& LGBM-log & LGBM-gamma \\
+\midrule
+Number of leaves & 15 & 20 \\
+Learning rate & 0.0168 & 0.0123 \\
+Minimum data in leaf & 827 & 65 \\
+Feature fraction & 0.759 & 0.566 \\
+Bagging fraction & 0.790 & 0.725 \\
+$L_2$ penalty & 0.848 & 0.0169 \\
+Boosting rounds (early stopping) & 353 & 448 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The search ranges were: leaves $[15,127]$, learning rate $[0.01,0.1]$, minimum leaf size $[50,1000]$, feature and bagging fractions $[0.5,1]$, $L_2$ penalty $[0.001,10]$; 60 trials, at most 5,000 rounds with early stopping after 100 rounds without improvement. The LSTM uses a batch size of 512, learning rate 0.001, at most 100 epochs and early stopping with patience 10. GARCH models are estimated with the \texttt{arch} package on returns multiplied by 100. Software: Python 3.14.7, NumPy 2.5.4, pandas 3.0.6, SciPy 1.18.1, arch 9.0.0, LightGBM 4.7.0, PyTorch 2.15.0, Optuna 5.0.0.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{oos_forecast_vs_realized.png}
+\caption{Forecast and realised five-day volatility (annualised, log scale) for SPY, AAPL and JPM, 2019--2021.}\label{fig:fvr}
+\end{figure}
+
+\end{document}

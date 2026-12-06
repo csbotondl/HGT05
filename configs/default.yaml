@@ -1,0 +1,122 @@
+# Single source of configuration. Loaded and validated by volproject.config.
+# Universe: owner's list frozen 2026-10-17 (archive/src/tickers.py), see DECISIONS.md D-001.
+universe:
+  etf: SPY
+  stocks:
+    Information Technology: [AAPL, MSFT, NVDA, INTC]
+    Communication: [VZ, DIS]
+    Consumer Discretionary: [AMZN, HD, MCD]
+    Consumer Staples: [PG, KO, WMT]
+    Health Care: [JNJ, PFE, UNH, MRK]
+    Financials: [JPM, BAC, GS, WFC]
+    Industrials: [CAT, BA, UPS]
+    Energy: [XOM, CVX, COP]
+    Utilities: [DUK, SO]
+    Materials: [FCX]
+    Real Estate: [AMT]
+  cross_check: ["^GSPC", "^VIX"]
+
+sample:
+  start: 2005-01-03
+  dev_end: 2014-12-31
+  val_start: 2013-01-02
+  val_end: 2014-12-31
+  oos_start: 2015-01-02
+
+data:
+  vix_url: https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv
+  max_retries: 5
+  backoff_seconds: 2.0
+  extreme_return: 0.15
+  overnight_robust_sd: 5.0
+  vix_max_ffill_days: 1
+  spy_gspc_min_corr: 0.99
+  market_wide_spy_move: 0.03      # |SPY return| that makes a flagged day "market-wide"
+  market_wide_min_tickers: 10     # ... or this many tickers flagged on the same day
+  volume_spike_ratio: 2.0         # volume / median of the previous 20 sessions
+  volume_spike_window: 20
+  reversal_ratio: 0.25            # |r_t + r_{t+1}| < ratio * |r_t| marks a next-day reversal
+  vix_cross_check_tol: 0.011      # Cboe vs Yahoo ^VIX close, index points
+  revision_tol: 1.0e-5            # relative change that counts as a vendor revision (float noise is ~1e-6)
+
+target:
+  horizon: 5
+  floor_quantile: 0.001
+  overnight_floor_quantile: 0.05   # overnight term alone: its lowest 2-4% is float noise (D-019)
+  har_windows: {d: 1, w: 5, m: 22, q: 66}
+  volume_window: 66
+
+seed: 20261114
+
+benchmarks:
+  har_refit: monthly
+  har_min_train: 500
+  har_rolling_window: 1000
+  garch_window: 2000
+  garch_min_obs: 1000   # fewest returns a ticker needs inside the window
+  garch_scale: 100.0    # returns are multiplied by this before estimation
+  garch_refit: monthly
+
+lgbm:
+  n_trials: 60
+  max_rounds: 5000
+  early_stopping_rounds: 100
+  retune_years: [2018, 2021, 2024]
+  inner_val_sessions: 504   # early-stopping block: the last two years of each training window
+  threads: 6
+  search_space:
+    num_leaves: [15, 127]
+    learning_rate: [0.01, 0.1]
+    min_data_in_leaf: [50, 1000]
+    feature_fraction: [0.5, 1.0]
+    bagging_fraction: [0.5, 1.0]
+    lambda_l2: [0.001, 10.0]
+
+lstm:
+  seq_lens: [22, 66]
+  hidden_sizes: [32, 64]
+  num_layers: [1, 2]
+  dropouts: [0.1, 0.3]
+  lr: 0.001
+  batch_size: 512
+  max_epochs: 100
+  patience: 10
+  n_seeds: 5
+  embedding_dim: 4
+  device: auto   # Apple mps when available, otherwise cpu
+
+evaluation:
+  embargo: 5
+  dm_lags: [5, 10]
+  mcs_alpha: 0.10
+  mcs_block: 10
+  mcs_reps: 1000
+  subperiods:
+    "2015-2019": [2015-01-02, 2019-12-31]
+    "2020": [2020-01-01, 2020-12-31]
+    "2021": [2021-01-01, 2021-12-31]
+    "2022": [2022-01-01, 2022-12-31]
+    "2023-end": [2023-01-01, 2099-12-31]
+  alarm_r2_log: 0.9
+  alarm_qlike_gain: 0.20
+  primary_proxy: gk          # hypotheses are judged on this proxy; the other is robustness
+  primary_dm_lag: 10         # HAC lag of the primary tests and of the per-ticker, sub-period and regime tables
+  nonoverlap_dm_lag: 1       # HAC lag on the every-5th-origin sample (targets no longer overlap)
+  reference: loghar          # primary benchmark: every model is tested against it
+  naive: rm22                # R^2 is measured against this model
+  main_models: [rm22, har, loghar, harx, garch, gjr, lgbm_log, lgbm_gamma, lstm]  # MCS, MZ, per-ticker tests
+  dm_pairs:                  # tested in addition to every model against the reference
+    - [lgbm_log, harx]
+    - [lgbm_gamma, harx]
+    - [lstm, harx]
+    - [lstm, lgbm_log]
+    - [lgbm_gamma, lgbm_log]
+    - [lgbm_log_vixlag1, lgbm_log]
+    - [harx_vixlag1, harx]
+    - [lstm_vixlag1, lstm]
+    - [loghar_roll, loghar]
+  mz_lags: 10
+  holm_alpha: 0.05
+  figure_models: [loghar, harx, lgbm_log, lstm]   # drawn in the figures (the first is the reference line)
+  figure_tickers: [SPY, AAPL, JPM]                # forecast-vs-realised panels
+  figure_window: [2019-01-01, 2021-12-31]         # forecast-vs-realised window, out-of-sample scope

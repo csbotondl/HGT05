@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Volatility Project Explained</title>
+<style>
+  :root {
+    --bg: #fbfaf8;
+    --surface: #ffffff;
+    --ink: #17171a;
+    --ink-2: #4a4a52;
+    --muted: #7a7a83;
+    --rule: #e4e2dc;
+    --accent: #2a62c9;
+    --accent-soft: #e8effb;
+    --ml: #2a78d6;
+    --econ: #8a8a92;
+    --good: #1b8a5a;
+    --good-soft: #e5f4ec;
+    --warn: #a86400;
+    --warn-soft: #fbf0dc;
+    --bad: #b3372b;
+    --bad-soft: #f8e6e3;
+    --code-bg: #f2f1ed;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #141417;
+      --surface: #1c1c20;
+      --ink: #ececef;
+      --ink-2: #b9b9c2;
+      --muted: #8c8c96;
+      --rule: #2e2e34;
+      --accent: #7aa7f0;
+      --accent-soft: #1f2a3d;
+      --ml: #6aa3ef;
+      --econ: #75757e;
+      --good: #4fc28d;
+      --good-soft: #17301f;
+      --warn: #e0a54a;
+      --warn-soft: #33270f;
+      --bad: #ec7a6d;
+      --bad-soft: #3a1d1a;
+      --code-bg: #24242a;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #141417; --surface: #1c1c20; --ink: #ececef; --ink-2: #b9b9c2; --muted: #8c8c96;
+    --rule: #2e2e34; --accent: #7aa7f0; --accent-soft: #1f2a3d; --ml: #6aa3ef; --econ: #75757e;
+    --good: #4fc28d; --good-soft: #17301f; --warn: #e0a54a; --warn-soft: #33270f;
+    --bad: #ec7a6d; --bad-soft: #3a1d1a; --code-bg: #24242a;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.62 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 48px 16px 80px; }
+  header.top { border-bottom: 1px solid var(--rule); padding-bottom: 28px; margin-bottom: 32px; }
+  .eyebrow { color: var(--muted); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; margin: 0 0 8px; }
+  h1 { font-size: clamp(28px, 5vw, 38px); line-height: 1.15; margin: 0 0 14px; letter-spacing: -.01em; }
+  h2 { font-size: 24px; margin: 56px 0 12px; padding-top: 8px; letter-spacing: -.005em; }
+  h3 { font-size: 18px; margin: 30px 0 8px; }
+  p { margin: 0 0 14px; }
+  .lede { font-size: 18px; color: var(--ink-2); }
+  a { color: var(--accent); }
+  code { font: 13.5px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+  .muted { color: var(--muted); }
+  small, .small { font-size: 14px; }
+
+  nav.toc { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 16px 20px; margin: 0 0 8px; }
+  nav.toc ol { margin: 6px 0 0; padding-left: 20px; columns: 2; column-gap: 32px; }
+  nav.toc li { break-inside: avoid; margin: 2px 0; }
+  @media (max-width: 600px) { nav.toc ol { columns: 1; } }
+
+  .answer { background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--accent); border-radius: 10px; padding: 18px 20px; margin: 20px 0; }
+  .answer p:last-child { margin-bottom: 0; }
+
+  .callout { border-radius: 10px; padding: 14px 18px; margin: 18px 0; font-size: 15px; }
+  .callout.warn { background: var(--warn-soft); border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent); }
+  .callout.info { background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); }
+  .callout strong:first-child { display: block; margin-bottom: 4px; }
+  .callout p:last-child { margin-bottom: 0; }
+
+  .table-wrap { overflow-x: auto; margin: 14px 0 20px; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { font-size: 13px; color: var(--muted); font-weight: 600; letter-spacing: .02em; }
+  tr:last-child td { border-bottom: 0; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  .verdict { display: inline-block; font-size: 13px; font-weight: 600; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+  .v-yes { background: var(--good-soft); color: var(--good); }
+  .v-no { background: var(--bad-soft); color: var(--bad); }
+  .v-mid { background: var(--warn-soft); color: var(--warn); }
+
+  /* pipeline */
+  .pipeline { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; margin: 18px 0 8px; }
+  .stage { flex: 1 1 130px; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px; position: relative; }
+  .stage b { display: block; font-size: 14px; }
+  .stage span { display: block; font-size: 13px; color: var(--muted); line-height: 1.4; margin-top: 2px; }
+  .stage .cmd { font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--accent); margin-top: 6px; }
+  .stage.freeze { border-color: var(--accent); background: var(--accent-soft); }
+
+  /* bar chart */
+  .bars { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 16px 18px 10px; margin: 16px 0 6px; }
+  .bar-row { display: grid; grid-template-columns: 150px 1fr 56px; align-items: center; gap: 10px; margin: 6px 0; font-size: 14px; }
+  .bar-track { height: 14px; background: var(--code-bg); border-radius: 4px; overflow: hidden; }
+  .bar { height: 100%; border-radius: 4px; background: var(--econ); }
+  .bar.ml { background: var(--ml); }
+  .bar-val { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+  .legend { display: flex; gap: 18px; font-size: 13px; color: var(--muted); margin: 10px 0 4px; flex-wrap: wrap; }
+  .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  @media (max-width: 520px) { .bar-row { grid-template-columns: 112px 1fr 50px; font-size: 13px; } }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 16px 0; }
+  .card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; }
+  .card h4 { margin: 0 0 6px; font-size: 15px; }
+  .card p { font-size: 14.5px; color: var(--ink-2); margin: 0 0 8px; }
+  .card p:last-child { margin-bottom: 0; }
+  .tag { display: inline-block; font-size: 11.5px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+
+  details.decision { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; margin: 10px 0; }
+  details.decision summary { cursor: pointer; padding: 12px 16px; font-weight: 600; list-style: none; display: flex; gap: 10px; align-items: baseline; }
+  details.decision summary::-webkit-details-marker { display: none; }
+  details.decision summary::before { content: "›"; color: var(--muted); transition: transform .15s; display: inline-block; width: 10px; }
+  details.decision[open] summary::before { transform: rotate(90deg); }
+  details.decision .did { color: var(--muted); font-weight: 500; font-size: 13px; white-space: nowrap; }
+  details.decision .body { padding: 0 16px 14px 36px; font-size: 15px; color: var(--ink-2); }
+  details.decision .body p { margin-bottom: 8px; }
+  .kv { display: grid; grid-template-columns: 110px 1fr; gap: 4px 12px; }
+  .kv dt { color: var(--muted); font-size: 13px; padding-top: 2px; }
+  .kv dd { margin: 0; }
+  @media (max-width: 520px) { .kv { grid-template-columns: 1fr; } .kv dt { padding-top: 6px; } }
+
+  ol.steps { padding-left: 22px; }
+  ol.steps li { margin-bottom: 10px; }
+
+  footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--rule); font-size: 13.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <p class="eyebrow">Volatility forecasting project · plain-language guide</p>
+  <h1>What this project does, how the code is organised, and why it was built this way</h1>
+  <p class="lede">A walk-through for someone who wants to understand the project without reading the code or the derivations first. The formal versions live in <code>reports/final_report.md</code>, <code>DECISIONS.md</code> and <code>docs/learning/</code>.</p>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <strong>Contents</strong>
+  <ol>
+    <li><a href="#question">The question and the short answer</a></li>
+    <li><a href="#vol">What "volatility" means here</a></li>
+    <li><a href="#data">The data</a></li>
+    <li><a href="#models">The models</a></li>
+    <li><a href="#fair">Keeping the test fair</a></li>
+    <li><a href="#judge">How the models are judged</a></li>
+    <li><a href="#results">Results</a></li>
+    <li><a href="#decisions">The most important decisions</a></li>
+    <li><a href="#code">How the code is organised</a></li>
+    <li><a href="#run">Running it, and what it cannot do</a></li>
+  </ol>
+</nav>
+
+<!-- 1 -->
+<h2 id="question">1. The question and the short answer</h2>
+<p>Every trading day, for SPY (an S&amp;P 500 index fund) and 30 large US stocks, the project forecasts <strong>how much the price will move over the next five trading days</strong>. It then asks: do modern machine-learning models (LightGBM, a tree-based model, and an LSTM, a neural network) forecast this better than the simple, decades-old statistical models that professionals use as a baseline?</p>
+<p>The question was set up so that "no, they don't" would be just as acceptable an answer as "yes".</p>
+
+<div class="answer">
+  <p><strong>Short answer.</strong> The tree model (LightGBM) beats the standard baseline, a model called log-HAR, by about 5%. But once that simple baseline is also allowed to see the VIX "fear index", it does just as well as LightGBM. The neural network (LSTM) had the lowest error of all, but it was not the model the hypotheses were written for, and its lead shrinks to something not statistically convincing when a small timing advantage in the VIX data is removed.</p>
+  <p class="muted small" style="margin:0">In one sentence: for this problem, <em>what information the model sees</em> mattered at least as much as <em>how clever the model is</em>.</p>
+</div>
+
+<!-- 2 -->
+<h2 id="vol">2. What "volatility" means here</h2>
+<p>Volatility is how much a price jumps around. You cannot observe it directly; you can only measure it from prices. The project measures each day's movement from four prices that every data vendor provides: the open, the high, the low and the close.</p>
+<div class="cards">
+  <div class="card">
+    <span class="tag">Daily measurement</span>
+    <h4>The day's range plus the overnight gap</h4>
+    <p>How far apart the day's high and low were says a lot about how turbulent the day was. That is the Garman-Klass estimator. The jump from yesterday's close to today's open is added on top, because a lot of news arrives while the market is closed.</p>
+    <p>This is several times less noisy than the textbook alternative (just squaring the day's return), which is kept as a second, robustness measure.</p>
+  </div>
+  <div class="card">
+    <span class="tag">What is forecast</span>
+    <h4>The average over the next 5 trading days</h4>
+    <p>At the close of each day, the model forecasts the average of the next five daily measurements. Averaging five noisy days gives something smooth enough to be forecastable.</p>
+    <p>Models work with the <em>logarithm</em> of this number, because volatility is very skewed: a crisis week can be thousands of times more volatile than a calm one.</p>
+  </div>
+</div>
+
+<!-- 3 -->
+<h2 id="data">3. The data</h2>
+<p>Daily prices from Yahoo Finance for 31 series, from 3 January 2005 to 13 November 2026 (5,502 trading days each), and the VIX index from Cboe, the exchange that publishes it. The 30 stocks span eleven sectors; the list was chosen by the project owner before this work began and was kept as it was.</p>
+<p>Raw downloads are saved untouched in a dated folder with a fingerprint (hash) of every file, so nothing can change silently. Then a set of automated checks looks for problems and writes <code>reports/data_quality.md</code>. What they found and what was done about it:</p>
+<div class="table-wrap"><table>
+  <tr><th>Problem</th><th>What was done</th></tr>
+  <tr><td>Yahoo records <strong>spin-offs</strong> (a company splitting off a division) as odd fractional stock splits, which leaves a fake overnight price jump on 8 dates.</td><td>The overnight part of the measurement is set to zero on those dates (D-010).</td></tr>
+  <tr><td>Yahoo's VIX differs from Cboe's official one on 11 of 5,502 days.</td><td>The official Cboe series is used (D-014).</td></tr>
+  <tr><td>Yahoo <strong>quietly revises history</strong>: two downloads four weeks apart had different "adjusted" prices.</td><td>Checked: daily returns changed by at most about 0.000002, so nothing that matters here moved. Everything is built from returns, not price levels (D-015).</td></tr>
+  <tr><td>Thousands of large or unusual moves (2008, 2020, earnings, splits).</td><td>Flagged and classified, but none removed: big moves are exactly what the project is about.</td></tr>
+  <tr><td>Every stock in the list survived to 2026 (<strong>survivorship bias</strong>): companies that went bankrupt are missing.</td><td>Cannot be fixed with free data. Stated as a limitation (D-016).</td></tr>
+  <tr><td>Some daily measurements are essentially zero (open equals previous close), and the log of zero is minus infinity.</td><td>Values are raised to a small floor, fixed using pre-2015 data only. It affects 0.15% of observations (D-019).</td></tr>
+</table></div>
+
+<!-- 4 -->
+<h2 id="models">4. The models</h2>
+<p>Every model gets the same job: at the close of a day, produce one number per stock, the forecast of next week's average variance. They range from trivially simple to a neural network.</p>
+<div class="cards">
+  <div class="card">
+    <span class="tag">Baseline</span>
+    <h4>RM22 (rolling mean)</h4>
+    <p>"Next week will look like the last month." No fitting at all. Everything else should beat this.</p>
+  </div>
+  <div class="card">
+    <span class="tag">Classic, the main benchmark</span>
+    <h4>HAR and log-HAR</h4>
+    <p>A linear regression on three averages of past volatility: yesterday, last week, last month. Fitted separately for each stock. It is simple, hard to beat, and the standard yardstick in research. <strong>log-HAR</strong> does this on the logarithm and is the primary benchmark.</p>
+  </div>
+  <div class="card">
+    <span class="tag">Classic + VIX</span>
+    <h4>HAR-X</h4>
+    <p>log-HAR plus two extra inputs: the VIX index and whether yesterday was a down day. This is the "honest" benchmark, because the machine-learning models see VIX too.</p>
+  </div>
+  <div class="card">
+    <span class="tag">Classic, returns only</span>
+    <h4>GARCH and GJR-GARCH</h4>
+    <p>The textbook volatility model: today's volatility is yesterday's plus a reaction to yesterday's price shock. It only looks at closing prices, not highs and lows, so it works from a noisier signal.</p>
+  </div>
+  <div class="card">
+    <span class="tag">Machine learning</span>
+    <h4>LightGBM</h4>
+    <p>Thousands of small decision trees added together. <strong>One model for all 31 series</strong> ("pooled"), using 27 inputs: the HAR averages, recent returns, the market's own volatility, VIX, trading volume, day of week. Two versions: one trained on squared error of the log, one trained directly on the scoring rule (QLIKE).</p>
+  </div>
+  <div class="card">
+    <span class="tag">Machine learning</span>
+    <h4>LSTM</h4>
+    <p>A neural network that reads the last 66 days of those inputs as a sequence and summarises them itself. Five copies with different random starts are trained and averaged, because a single network varies from run to run.</p>
+  </div>
+</div>
+<p>Models that forecast the logarithm need a correction when converting back, because the average of a logarithm is not the logarithm of the average (without it the forecasts here would be about 15 to 30% too low). Every such model uses Duan's "smearing" correction, estimated from its own training errors.</p>
+
+<!-- 5 -->
+<h2 id="fair">5. Keeping the test fair</h2>
+<p>The single biggest risk in a forecasting study is <strong>leakage</strong>: information from the future sneaking into the forecast. It makes results look brilliant and is easy to do by accident. Most of the design is about making leakage impossible and testing that it is.</p>
+
+<h3>Walk forward through time, like a real forecaster</h3>
+<p>Every model is driven by one shared piece of code, the walk-forward engine (<code>src/volproject/walkforward/</code>). It steps through history: at each refit date it hands the model only what was known on that date, the model trains, then forecasts the following month (statistical models) or year (machine-learning models). Then it steps forward and repeats. Because every model goes through the same engine, the timing rules are written once and tested once.</p>
+
+<h3>The six leakage rules, in plain words</h3>
+<div class="table-wrap"><table>
+  <tr><th>#</th><th>Rule</th><th>How it is checked</th></tr>
+  <tr><td>1</td><td>An input on day <em>t</em> may only use data up to the close of day <em>t</em>.</td><td>Rebuild every input with all later data deleted; the result must be identical to the last bit.</td></tr>
+  <tr><td>2</td><td>A training example counts only once its 5-day outcome has fully happened.</td><td>The engine hides any outcome that ends after the refit date; a test checks the boundary is exact.</td></tr>
+  <tr><td>3</td><td>Leave a 5-day gap between training data and the data used to tune a model.</td><td>Otherwise the two would share days, because 5-day windows overlap.</td></tr>
+  <tr><td>4</td><td>Anything "learned" (scalers, corrections, floors, tuning) uses training data only.</td><td>Tests record exactly which rows every fit saw.</td></tr>
+  <tr><td>5</td><td>A model trained on <strong>shuffled</strong> outcomes must lose to the trivial baseline.</td><td>It does, badly (QLIKE 0.653 against 0.352).</td></tr>
+  <tr><td>6</td><td>A result that looks too good is treated as a leak until explained.</td><td>An automatic alarm; it never fired.</td></tr>
+</table></div>
+
+<h3>Decide everything before looking at the answer</h3>
+<p>The data is split in two. Everything up to the end of 2014 is the <strong>development period</strong>: all model choices and tuning were made on it, with 2013-2014 held out for checking. Everything from 2 January 2015 is the <strong>out-of-sample period</strong>, which plays the role of the future.</p>
+<div class="pipeline" role="list" aria-label="Order of work">
+  <div class="stage" role="listitem"><b>Build and tune</b><span>All models developed on 2005-2014 only</span></div>
+  <div class="stage" role="listitem"><b>Write hypotheses</b><span>What would count as "ML wins", decided in advance</span></div>
+  <div class="stage freeze" role="listitem"><b>Freeze</b><span>Every setting fingerprinted in <code>configs/frozen.yaml</code></span></div>
+  <div class="stage" role="listitem"><b>Forecast 2015-2026</b><span>Code refuses to run if anything changed since the freeze</span></div>
+  <div class="stage" role="listitem"><b>Evaluate once</b><span>Tables committed as they came out</span></div>
+</div>
+<p>Why so strict? If you look at results, tweak, and look again on the same data, you are effectively picking the luckiest of several tries, and the result is biased. The out-of-sample period can only be used once. The freeze, and code that refuses to run out of sample without it, makes that rule enforceable rather than a promise.</p>
+
+<!-- 6 -->
+<h2 id="judge">6. How the models are judged</h2>
+<h3>The scoring rule: QLIKE</h3>
+<p>Each forecast is scored by comparing it with what actually happened, using a loss called <strong>QLIKE</strong>. Three properties make it the right choice here:</p>
+<ul>
+  <li><strong>It is fair to noisy measurements.</strong> We never see true volatility, only a noisy measurement of it. QLIKE ranks models correctly anyway (a result by Patton, 2011). Many intuitive scoring rules don't.</li>
+  <li><strong>It only cares about ratios.</strong> Being 20% off counts the same for a calm utility stock as for a wild tech stock, so a few volatile names cannot dominate the score.</li>
+  <li><strong>Under-forecasting risk costs more than over-forecasting it,</strong> which matches how risk is used in practice.</li>
+</ul>
+<p>Lower is better; 0 would be perfect. Squared error is reported too, but it is dominated by a handful of extreme days, so it says little here.</p>
+
+<h3>Is a difference real or luck?</h3>
+<p>Two equally good models will still score differently on any sample. The <strong>Diebold-Mariano test</strong> asks whether a difference in average score is larger than chance would produce. It has to be done carefully because the data is far less independent than it looks: neighbouring days share 4 of their 5 days, and all 31 stocks react to the same news. The test first averages across stocks each day, then uses a variance estimate that allows for those overlaps. A <em>p-value</em> below 0.05 is the usual bar for "probably not luck".</p>
+<p>Supporting checks: the <strong>model confidence set</strong> (which models cannot be told apart from the best one), per-stock tests, calibration regressions, and breakdowns by year and by calm versus turbulent markets.</p>
+
+<!-- 7 -->
+<h2 id="results">7. Results</h2>
+<p>Out-of-sample period: 2,980 trading days from 2 January 2015 to 6 November 2026, 92,380 forecasts per model.</p>
+
+<div class="bars" role="figure" aria-label="Average QLIKE by model, lower is better">
+  <div class="legend"><span><span class="swatch" style="background:var(--ml)"></span>machine learning</span><span><span class="swatch" style="background:var(--econ)"></span>statistical models</span><span>Average QLIKE, lower is better</span></div>
+  <div class="bar-row"><span>LSTM</span><div class="bar-track"><div class="bar ml" style="width:70.97%"></div></div><span class="bar-val">0.2500</span></div>
+  <div class="bar-row"><span>HAR-X</span><div class="bar-track"><div class="bar" style="width:73.83%"></div></div><span class="bar-val">0.2601</span></div>
+  <div class="bar-row"><span>LightGBM (log)</span><div class="bar-track"><div class="bar ml" style="width:74.65%"></div></div><span class="bar-val">0.2630</span></div>
+  <div class="bar-row"><span>LightGBM (QLIKE)</span><div class="bar-track"><div class="bar ml" style="width:77.43%"></div></div><span class="bar-val">0.2728</span></div>
+  <div class="bar-row"><span>log-HAR</span><div class="bar-track"><div class="bar" style="width:78.23%"></div></div><span class="bar-val">0.2756</span></div>
+  <div class="bar-row"><span>HAR</span><div class="bar-track"><div class="bar" style="width:82.66%"></div></div><span class="bar-val">0.2912</span></div>
+  <div class="bar-row"><span>GARCH</span><div class="bar-track"><div class="bar" style="width:88.90%"></div></div><span class="bar-val">0.3132</span></div>
+  <div class="bar-row"><span>GJR-GARCH</span><div class="bar-track"><div class="bar" style="width:89.21%"></div></div><span class="bar-val">0.3143</span></div>
+  <div class="bar-row"><span>RM22</span><div class="bar-track"><div class="bar" style="width:100%"></div></div><span class="bar-val">0.3523</span></div>
+</div>
+<p class="small muted">Bars are scaled to RM22 = 100%.</p>
+
+<h3>The three pre-registered hypotheses</h3>
+<div class="table-wrap"><table>
+  <tr><th>Hypothesis</th><th>What happened</th><th>Verdict</th></tr>
+  <tr><td><strong>H1.</strong> LightGBM beats log-HAR.</td><td>4.6% lower error; p &lt; 0.001.</td><td><span class="verdict v-yes">Supported</span></td></tr>
+  <tr><td><strong>H2.</strong> That gain shrinks or vanishes against HAR-X (log-HAR plus VIX).</td><td>LightGBM is 1.1% <em>worse</em> than HAR-X; p = 0.49, no real difference.</td><td><span class="verdict v-yes">Supported: it vanishes</span></td></tr>
+  <tr><td><strong>H3.</strong> The gain is concentrated in turbulent markets.</td><td>Bigger on high-VIX days (p &lt; 0.001) than on calm days (p = 0.35), but the <em>difference between them</em> is not convincing (p = 0.19).</td><td><span class="verdict v-no">Not supported</span></td></tr>
+</table></div>
+<p>A note on H3, because it is a common trap: "significant in one group but not the other" is not evidence that the groups differ. The hypothesis is about the difference, so the verdict uses the test of the difference.</p>
+
+<h3>What else the results say</h3>
+<ul>
+  <li><strong>The gain comes from the inputs, at least for LightGBM.</strong> Given only the three inputs log-HAR uses, LightGBM is 2.6% <em>worse</em> than log-HAR. Without the VIX inputs, its lead over log-HAR drops from 4.6% to 2.6%.</li>
+  <li><strong>That does not mean "model type doesn't matter".</strong> With exactly the same inputs as LightGBM, the LSTM is 4.9% better than it (p &lt; 0.001).</li>
+  <li><strong>The LSTM was best overall</strong>: 3.9% below HAR-X (p = 0.002), the only model in the 90% model confidence set, and better than log-HAR for every one of the 31 stocks.</li>
+  <li><strong>Training on the scoring rule did not help.</strong> The LightGBM version trained directly on QLIKE was 3.7% worse than the ordinary one.</li>
+  <li><strong>GARCH lags far behind</strong> on the main measurement, because it only uses closing prices. On the noisier squared-return measurement, the one it was designed for, it edges past log-HAR.</li>
+</ul>
+
+<div class="callout warn">
+  <strong>Two honest caveats about the LSTM result</strong>
+  <p>It was not the model the hypotheses were written for, so it counts as a finding to replicate, not a confirmed one.</p>
+  <p>Cboe's VIX closes 15 minutes after the stock market. Using the previous day's VIX removes that small head start. Rechecked that way (after the evaluation, at the auditor's request, and labelled post-hoc), LightGBM against HAR-X is unchanged (+1.1%, p = 0.49), but the LSTM's lead over HAR-X falls to 2.7% with p = 0.08: no longer convincing.</p>
+</div>
+
+<div class="callout info">
+  <strong>The development period was misleading</strong>
+  <p>On 2013-2014, where the models were tuned, LightGBM was 4.2% ahead of HAR-X. Out of sample it is 1.1% behind. That is exactly why the out-of-sample period was kept untouched: tuning on a period makes a model look better on that period.</p>
+</div>
+
+<!-- 8 -->
+<h2 id="decisions">8. The most important decisions</h2>
+<p>Every deviation from the original brief and every judgement call is logged in <code>DECISIONS.md</code> (27 entries), each with the alternative considered and the reason. These are the ones that shape the results most. Click to expand.</p>
+
+<details class="decision"><summary>Use the day's high and low, not just closing prices<span class="did">brief + D-010, D-019</span></summary><div class="body">
+  <dl class="kv"><dt>Choice</dt><dd>Measure each day's volatility from the open, high, low and close, plus the overnight jump.</dd>
+  <dt>Why</dt><dd>It uses the whole day's path rather than two endpoints, and is several times less noisy. A less noisy yardstick makes differences between models easier to detect.</dd>
+  <dt>Cost</dt><dd>GARCH, which only sees closing prices, is at a disadvantage on this measure, so results on the squared-return measure are shown too.</dd></dl>
+</div></details>
+
+<details class="decision"><summary>Split the data into development (2005-2014) and out-of-sample (2015-2026)<span class="did">D-002</span></summary><div class="body">
+  <dl class="kv"><dt>Choice</dt><dd>All choices on data up to 2014, with 2013-2014 held out for tuning. 2015 onward is touched once.</dd>
+  <dt>Why</dt><dd>The future must play the role of the future. The development period includes the 2008 crisis, so models learn from a crash; the test period includes 2020, so they are tested on one.</dd>
+  <dt>Detail</dt><dd>Forecasts made in the last week of 2014 would have outcomes in January 2015, so the validation window stops five trading days early (D-022).</dd></dl>
+</div></details>
+
+<details class="decision"><summary>One walk-forward engine for every model<span class="did">brief</span></summary><div class="body">
+  <dl class="kv"><dt>Choice</dt><dd>Every model implements the same two methods, <code>fit</code> and <code>predict</code>, and a single engine decides what each one may see and when.</dd>
+  <dt>Why</dt><dd>Timing bugs are the most common cause of fake results. Writing the timing logic once, and testing it once, removes a whole class of mistakes that would otherwise have to be avoided separately in eight model families.</dd></dl>
+</div></details>
+
+<details class="decision"><summary>Write the hypotheses and freeze every setting before the test<span class="did">brief, D-026</span></summary><div class="body">
+  <dl class="kv"><dt>Choice</dt><dd>Three hypotheses, the exact test for each, and the rule turning the test into a verdict were committed before any 2015+ forecast existed. Then every model setting, the data fingerprints and the code version were frozen.</dd>
+  <dt>Why</dt><dd>So the conclusion cannot drift towards whatever looks best after the fact. The report computes the verdicts in code from those written rules.</dd>
+  <dt>Tests chosen in advance</dt><dd>Two-sided (so a model can also be found significantly worse); the overlap correction uses 10 days, not the brief's minimum of 5, after a simulation showed that 5 calls chance differences "significant" too often (8.8% of the time instead of 5%; 6.9% with 10).</dd></dl>
+</div></details>
+
+<details class="decision"><summary>Compare machine learning with HAR-X, not just plain HAR<span class="did">brief (H2)</span></summary><div class="body">
+  <dl class="kv"><dt>Choice</dt><dd>Include a linear model that sees VIX, and test the machine-learning models against it.</dd>
+  <dt>Why</dt><dd>The ML models are given VIX. If they beat a baseline that isn't, you cannot tell whether the gain comes from the model or from VIX. This turned out to be the decisive comparison.</dd></dl>
+</div></details>
+
+<details class="decision"><summary>Only describe the development period before the freeze<span class="did">D-021</span></summary><div class="body">
+  <dl class="kv"><dt>Choice</dt><dd>Summary tables of inputs and their correlation with the outcome use pre-2015 data only.</dd>
+  <dt>Why</dt><dd>A first version accidentally included 2015-2026, which is a peek at the test period. A code review caught it before any modelling choice relied on it, and it was redone.</dd></dl>
+</div></details>
+
+<details class="decision"><summary>Keep LightGBM and PyTorch in separate processes<span class="did">D-007</span></summary><div class="body">
+  <dl class="kv"><dt>Choice</dt><dd>The LSTM runs as its own command, and its tests in their own process; a test fails if both libraries are ever loaded together.</dd>
+  <dt>Why</dt><dd>On this Mac the two libraries ship conflicting copies of a parallel-computing library: loading both crashes or freezes. Isolating them was safer than forcing one copy.</dd></dl>
+</div></details>
+
+<details class="decision"><summary>How LightGBM is tuned and refitted<span class="did">D-024</span></summary><div class="body">
+  <dl class="kv"><dt>Choice</dt><dd>60 automated tuning trials per version on the development period; the last two years of each training window decide when to stop adding trees; the final model is then retrained on all data. Retuned at the 2018, 2021 and 2024 refits, each time using only data known then.</dd>
+  <dt>Trade-off</dt><dd>One set of settings is reused for both measurements and for every ablation, which keeps comparisons to one change at a time but slightly handicaps the small ablations. One random seed only.</dd></dl>
+</div></details>
+
+<details class="decision"><summary>How the LSTM is trained<span class="did">D-025</span></summary><div class="body">
+  <dl class="kv"><dt>Choice</dt><dd>The outcome is rescaled to mean 0, standard deviation 1 before training; 16 architectures were tried and a small one was picked (one layer, 32 units, reading 66 days); five random starts are averaged.</dd>
+  <dt>Why</dt><dd>Without rescaling, the network could not even learn the average level of volatility in a reasonable time (the target sits around −8.5 in logs). The architectures differed by less than the run-to-run noise, so the choice is not claimed to matter.</dd>
+  <dt>Limitation</dt><dd>Training on the Mac's GPU is not exactly repeatable; saved model files are what reproduces the numbers.</dd></dl>
+</div></details>
+
+<details class="decision"><summary>Changes after the audit are labelled, not hidden<span class="did">D-027</span></summary><div class="body">
+  <dl class="kv"><dt>Choice</dt><dd>An independent reviewer that had not seen the work recomputed the headline numbers from scratch and checked for leaks (none found). Its requests were handled after the evaluation, so the extra comparison with lagged VIX is marked "post-hoc" everywhere it appears.</dd>
+  <dt>Why</dt><dd>Changing anything after seeing the results is allowed only if it is visible. The frozen tables and the hypotheses file are unchanged since the freeze.</dd></dl>
+</div></details>
+
+<!-- 9 -->
+<h2 id="code">9. How the code is organised</h2>
+<p>The code follows one principle: <strong>the maths lives in small pure functions</strong> (numbers in, numbers out, no files, no side effects), and a thin outer layer does all reading and writing. That makes the maths easy to test with hand-computed examples.</p>
+
+<h3>The pipeline</h3>
+<div class="pipeline" role="list" aria-label="Pipeline stages">
+  <div class="stage" role="listitem"><b>download</b><span>Raw prices and VIX, saved with hashes</span><div class="cmd">volproject download</div></div>
+  <div class="stage" role="listitem"><b>data</b><span>Checks, cleaning, quality report</span><div class="cmd">volproject data</div></div>
+  <div class="stage" role="listitem"><b>features</b><span>Daily measure, 5-day target, 27 inputs</span><div class="cmd">volproject features</div></div>
+  <div class="stage" role="listitem"><b>tune</b><span>LightGBM settings, LSTM architecture</span><div class="cmd">volproject tune</div></div>
+  <div class="stage" role="listitem"><b>forecast</b><span>Walk forward, every model</span><div class="cmd">volproject forecast</div></div>
+  <div class="stage freeze" role="listitem"><b>freeze</b><span>Fingerprint everything</span><div class="cmd">volproject freeze</div></div>
+  <div class="stage" role="listitem"><b>evaluate</b><span>Scores, tests, figures</span><div class="cmd">volproject evaluate</div></div>
+  <div class="stage" role="listitem"><b>report</b><span>Fills the report from the tables</span><div class="cmd">volproject report</div></div>
+</div>
+<p class="small muted">Each stage writes its output atomically and skips work that is already up to date; the long ones resume where they stopped.</p>
+
+<h3>Where things live (<code>src/volproject/</code>)</h3>
+<div class="table-wrap"><table>
+  <tr><th>Folder</th><th>What it does</th><th>Key files</th></tr>
+  <tr><td><code>data/</code></td><td>Download, trading calendar, cleaning, data-quality checks. The only place that talks to the internet.</td><td><code>download.py</code>, <code>clean.py</code>, <code>quality.py</code>, <code>schemas.py</code></td></tr>
+  <tr><td><code>targets/</code></td><td>The daily volatility measurement and the 5-day average to forecast.</td><td><code>proxy.py</code>, <code>target.py</code></td></tr>
+  <tr><td><code>features/</code></td><td>The 27 inputs, each built from data up to day <em>t</em> only.</td><td><code>build.py</code></td></tr>
+  <tr><td><code>models/</code></td><td>One class per model, all with the same <code>fit</code>/<code>predict</code> interface; a registry lists them with their refit schedule.</td><td><code>base.py</code>, <code>benchmarks.py</code>, <code>garch.py</code>, <code>lgbm.py</code>, <code>lstm.py</code>, <code>registry.py</code></td></tr>
+  <tr><td><code>walkforward/</code></td><td>The engine (what each model may see, and when), the forecast stage, resumable storage, and the freeze.</td><td><code>splits.py</code>, <code>engine.py</code>, <code>pipeline.py</code>, <code>freeze.py</code></td></tr>
+  <tr><td><code>evaluation/</code></td><td>Scoring rules, statistical tests, all result tables. Reads only the stored forecasts.</td><td><code>losses.py</code>, <code>stats.py</code>, <code>tables.py</code></td></tr>
+  <tr><td><code>reporting/</code></td><td>Figures, and the report generator that looks up every number in the tables.</td><td><code>figures.py</code>, <code>report.py</code></td></tr>
+</table></div>
+<p>Settings are in <code>configs/default.yaml</code> (no magic numbers in the code), and every file path is defined in <code>paths.py</code>.</p>
+
+<h3>Follow one forecast through the code</h3>
+<ol class="steps">
+  <li><code>features/build.py</code> builds a row for, say, AAPL on 15 March 2021: its inputs (from data up to that close) and its outcome (the next five days).</li>
+  <li>At the start of 2021 the engine (<code>walkforward/engine.py</code>) calls <code>training_view</code> in <code>splits.py</code>, which gives the model all rows up to 31 December 2020 <em>with any outcome that had not finished by then blanked out</em>.</li>
+  <li>The model's <code>fit</code> trains on that. Its <code>predict</code> then receives the 2021 rows <em>with the outcome columns removed</em>, so it physically cannot see them.</li>
+  <li>The forecasts, together with what actually happened, are saved as one small file per model and refit (<code>walkforward/store.py</code>) and later combined into a single table, <code>data/forecasts/forecasts.parquet</code>.</li>
+  <li><code>evaluation/</code> reads only that table to score and test every model, and writes CSV files to <code>reports/tables/</code>.</li>
+  <li><code>reporting/report.py</code> fills <code>reports/templates/final_report.md.j2</code> with numbers looked up in those CSVs. If a lookup does not match exactly one row, it stops with an error rather than printing something wrong.</li>
+</ol>
+
+<h3>Tests</h3>
+<p>About 140 automated tests, run with <code>make test</code>. Every formula is tested on a case worked out by hand. <code>tests/leakage/</code> holds the leakage tests, <code>tests/torch/</code> the LSTM tests (separate process), and <code>tests/golden/</code> snapshots of the key results so any accidental change is caught. <code>make smoke</code> runs the whole pipeline on a three-stock, two-year sample in under 10 seconds.</p>
+
+<!-- 10 -->
+<h2 id="run">10. Running it, and what it cannot do</h2>
+<h3>Commands</h3>
+<div class="table-wrap"><table>
+  <tr><th>Command</th><th>What it does</th></tr>
+  <tr><td><code>make setup</code></td><td>Installs everything.</td></tr>
+  <tr><td><code>make lint typecheck test smoke</code></td><td>The full check: style, types, tests, a quick end-to-end run.</td></tr>
+  <tr><td><code>make oos</code></td><td>Rebuilds the 2015+ forecasts, evaluation and report from the local data (needs the frozen state to match).</td></tr>
+  <tr><td><code>make all</code></td><td>Starts a <em>new</em> study from a fresh download. Refuses to run while <code>configs/frozen.yaml</code> exists, so it cannot overwrite this one.</td></tr>
+</table></div>
+
+<h3>Limitations to keep in mind</h3>
+<ul>
+  <li><strong>One sample.</strong> 31 large, liquid US names over about 22 years, all of which survived. Bankrupt companies, which tend to be the most volatile, are absent.</li>
+  <li><strong>Daily prices only.</strong> Intraday data would give a much cleaner volatility measurement and could change the ranking.</li>
+  <li><strong>The tests are slightly generous.</strong> With overlapping weeks they call a chance difference "significant" about 7% of the time instead of 5%. The headline results are far from that edge; p-values between 0.01 and 0.05 in the side tables are not.</li>
+  <li><strong>Exact reproduction needs files kept only on the author's machine</strong>: the raw download from 14 November 2026, the stored forecasts, and the saved LSTM models. Data is not stored in git. Yahoo revises its history, so a new download gives slightly different numbers.</li>
+  <li><strong>LightGBM used one random seed</strong>, so how much its results vary between runs is unknown.</li>
+</ul>
+
+<footer>
+  <p>The numbers on this page were copied from <code>reports/tables/</code> at commit <code>7d50c79</code> and rounded for readability. The authoritative, generated version is <code>reports/final_report.md</code>; if the two ever disagree, that file is right.</p>
+  <p>References: Corsi (2009) for HAR; Garman and Klass (1980) for the range estimator; Patton (2011) for noise-robust scoring; Diebold and Mariano (1995) and Harvey, Leybourne and Newbold (1997) for the comparison test; Hansen, Lunde and Nason (2011) for the model confidence set.</p>
+</footer>
+
+</div>
+</body>
+</html>

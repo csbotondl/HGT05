@@ -1,0 +1,10 @@
+check,value
+cboe_rows_in_range,5535
+cboe_non_session_rows,33
+sessions_missing_in_cboe,0
+cboe_duplicate_dates,0
+cboe_inconsistent_ohlc_rows,1
+yahoo_non_session_rows,2
+sessions_missing_in_yahoo,0
+sessions_compared,5502
+close_differs,11

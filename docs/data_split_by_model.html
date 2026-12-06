@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Split by Model</title>
+<style>
+  :root {
+    --bg: #fbfaf8;
+    --text-primary: #1b1b1f;
+    --text-secondary: #5c5c66;
+    --border: #e3e2dd;
+    --border-strong: #c9c8c1;
+    --border-stronger: #8e8d87;
+    --bg-neutral: #efeee9;
+    --radius: 8px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #17171a; --text-primary: #ececef; --text-secondary: #a8a8b2;
+      --border: #303036; --border-strong: #45454d; --border-stronger: #74747e; --bg-neutral: #26262b;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #17171a; --text-primary: #ececef; --text-secondary: #a8a8b2;
+    --border: #303036; --border-strong: #45454d; --border-stronger: #74747e; --bg-neutral: #26262b;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text-primary); font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Arial, sans-serif; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 32px 16px 48px; }
+  h1 { font-size: 22px; font-weight: 500; margin: 0 0 6px; }
+  .lede { color: var(--text-secondary); margin: 0 0 18px; font-size: 14.5px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+  .tabs button { font: inherit; font-size: 13px; padding: 6px 12px; border-radius: var(--radius); border: 0.5px solid var(--border-strong); background: transparent; color: var(--text-secondary); cursor: pointer; }
+  .tabs button[aria-pressed="true"] { background: var(--bg-neutral); color: var(--text-primary); border-color: var(--border-stronger); }
+  .tabs button:focus-visible { outline: 2px solid var(--border-stronger); outline-offset: 2px; }
+  .lg { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--text-secondary); margin: 4px 0 6px; }
+  .lg i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  .note { font-size: 13px; line-height: 1.6; color: var(--text-secondary); margin: 6px 0 0; }
+  svg { display: block; width: 100%; height: auto; }
+  svg .ts { font-size: 12px; fill: var(--text-secondary); }
+  svg .th { font-size: 14px; font-weight: 500; fill: var(--text-primary); }
+  .src { margin-top: 22px; font-size: 12.5px; color: var(--text-secondary); border-top: 1px solid var(--border); padding-top: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>How the data was split, model by model</h1>
+  <p class="lede">Each row is one model fit. Red is the data it trained on, yellow the data used to check or tune it, green the period its forecasts were scored on. The dashed line is 2 January 2015, where the out-of-sample test begins.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="lg"><span><i style="background:#E24B4A"></i>training</span><span><i style="background:#EF9F27"></i>validation</span><span><i style="background:#639922"></i>test (forecasts scored)</span><span><i style="background:var(--bg-neutral);outline:0.5px solid var(--border-strong)"></i>not used</span></div>
+  <svg id="chart" viewBox="0 0 680 400" role="img" aria-label="Training, validation and test periods by refit"></svg>
+  <p class="note" id="note"></p>
+  <p class="note">In every model the last 5 trading days before a refit are left out of training, because their 5-day outcome is not known yet. That is too short to see at this scale. Hover a coloured block to see its dates.</p>
+  <p class="src">Volatility forecasting project. Dates from <code>configs/default.yaml</code> and the refit tables in <code>reports/tables/</code>; month boundaries are rounded for drawing.</p>
+</div>
+<script>
+const NS="http://www.w3.org/2000/svg",svg=document.getElementById("chart");
+const R="#E24B4A",A="#EF9F27",G="#639922";
+const Y0=2005,Y1=2027,END=2026.85,L=128,W=640;
+const X=y=>L+(y-Y0)*(W-L)/(Y1-Y0);
+const yrs=[2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026];
+const testEnd=y=>Math.min(y+1,END);
+const fmt=v=>{const y=Math.floor(v+1e-9),m=Math.round((v-y)*12);return(["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][Math.min(11,m)])+" "+y};
+const M={
+ rm22:{tab:"RM22",sections:[
+  {title:"Before the test",rows:[{label:"Design check",segs:[["train",2012.91,2013],["val",2013,2015]]}]},
+  {title:"During the test (window slides every day)",rows:yrs.map(y=>({label:String(y),segs:[["train",y-0.09,y],["test",y,testEnd(y)]]}))}],
+  note:"Nothing is trained. Each forecast is the average variance of the previous 22 trading days, so the red window slides forward with every forecast day. The 2013–2014 forecasts served as the reference during the design check."},
+ har:{tab:"HAR, log-HAR, HAR-X",monthly:true,sections:[
+  {title:"Before the test",rows:[{label:"Design check",segs:[["train",2005.1,2013],["val",2013,2015]]}]},
+  {title:"During the test (refit every month)",rows:yrs.map(y=>({label:String(y),segs:[["train",2005.1,y],["test",y,testEnd(y)]]}))}],
+  note:"Re-estimated every month on all data since early 2005, so each month in green is forecast by a model trained up to the start of that month (ticks). There is no validation block: a linear regression has no settings to tune. The rolling variant of log-HAR uses only the last 1,000 trading days."},
+ garch:{tab:"GARCH, GJR",monthly:true,sections:[
+  {title:"Before the test",rows:[{label:"Design check",segs:[["train",2013-7.94,2013],["val",2013,2015]]}]},
+  {title:"During the test (refit every month)",rows:yrs.map(y=>({label:String(y),segs:[["train",y-7.94,y],["test",y,testEnd(y)]]}))}],
+  note:"Re-estimated every month on the last 2,000 trading days only (about 8 years), so the oldest data drops out as new data comes in. GARCH learns from daily returns alone. There is no validation block."},
+ lgbm:{tab:"LightGBM",retrain:true,sections:[
+  {title:"Hyperparameter tuning (4 runs)",rows:[2015,2018,2021,2024].map(t=>({label:"Tuning, to "+(t-1),segs:[["train",2005.27,t-2],["val",t-2,t]]}))},
+  {title:"During the test (refit every year)",rows:yrs.map(y=>({label:String(y),segs:[["train",2005.27,y-2],["val",y-2,y],["test",y,testEnd(y)]]}))}],
+  note:"Top: each tuning run trains on red and scores 60 candidate settings on yellow. The first run (data to 2014) was done before the test; the other three apply only to refits after their date. Bottom: at each refit the last two years (yellow) decide how many trees to grow, then the model is retrained on red + yellow with that number of trees and forecasts the green year."},
+ lstm:{tab:"LSTM",retrain:true,sections:[
+  {title:"Architecture search (once)",rows:[{label:"16 architectures",segs:[["train",2005.53,2013],["val",2013,2015]]}]},
+  {title:"During the test (refit every year)",rows:yrs.map(y=>({label:String(y),segs:[["train",2005.53,y-2],["val",y-2,y],["test",y,testEnd(y)]]}))}],
+  note:"Top: the network size and window length were chosen once, trained on red and compared on yellow. Bottom: at each refit the last two years (yellow) decide how many training passes to run, then the network is retrained on red + yellow and forecasts the green year. Five copies are trained and averaged. Training starts a little later because each input is the previous 66 days."}
+};
+const order=["rm22","har","garch","lgbm","lstm"];
+function el(t,a,p,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!==undefined)e.textContent=txt;p.appendChild(e);return e}
+function draw(key){
+ const m=M[key];svg.innerHTML="";
+ const rowH=15,gap=6,step=rowH+gap;
+ let y=40;
+ el("line",{x1:L,x2:W,y1:28,y2:28,stroke:"var(--border-strong)","stroke-width":0.5},svg);
+ [2005,2010,2015,2020,2025].forEach(t=>{el("text",{x:X(t),y:20,"text-anchor":"middle",class:"ts"},svg,String(t))});
+ const gridTop=30,items=[];
+ m.sections.forEach(s=>{items.push({head:s.title,y:y+10});y+=22;s.rows.forEach(r=>{items.push({row:r,y});y+=step});y+=6});
+ const bottom=y;
+ for(let t=2005;t<=2026;t++)el("line",{x1:X(t),x2:X(t),y1:gridTop,y2:bottom-6,stroke:"var(--border)","stroke-width":0.5,opacity:t%5===0?1:0.45},svg);
+ el("line",{x1:X(2015),x2:X(2015),y1:gridTop,y2:bottom-6,stroke:"var(--text-secondary)","stroke-width":1,"stroke-dasharray":"3 3"},svg);
+ items.forEach(it=>{
+  if(it.head){el("text",{x:L,y:it.y,class:"th"},svg,it.head);return}
+  const r=it.row,yy=it.y;
+  el("text",{x:L-8,y:yy+rowH/2,"text-anchor":"end","dominant-baseline":"central",class:"ts"},svg,r.label);
+  el("rect",{x:X(2005),y:yy,width:X(END)-X(2005),height:rowH,rx:2,style:"fill:var(--bg-neutral);stroke:var(--border);stroke-width:0.5"},svg);
+  r.segs.forEach(([kind,a,b])=>{
+   a=Math.max(a,2005);const w=Math.max(2.5,X(b)-X(a));
+   const g=el("rect",{x:X(a),y:yy,width:w,height:rowH,rx:2,fill:kind==="train"?R:kind==="val"?A:G},svg);
+   el("title",{},g,(kind==="train"?"Training":kind==="val"?"Validation":"Test")+": "+fmt(a)+" to "+fmt(Math.min(b,END)));
+  });
+  if(m.monthly){const t=r.segs.find(s=>s[0]==="test");if(t)for(let k=1;k<12;k++){const xx=X(t[1]+k/12);if(xx<X(t[2]))el("line",{x1:xx,x2:xx,y1:yy+3,y2:yy+rowH-3,stroke:"#173404","stroke-width":0.6,opacity:0.6},svg)}}
+ });
+ if(m.retrain)el("text",{x:W,y:bottom+8,"text-anchor":"end",class:"ts"},svg,"↻ after the yellow check: retrained on red + yellow");
+ svg.setAttribute("viewBox","0 0 680 "+(bottom+(m.retrain?24:6)));
+ document.getElementById("note").textContent=m.note;
+ [...document.querySelectorAll("#tabs button")].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.k===key)));
+}
+const tabs=document.getElementById("tabs");
+order.forEach(k=>{const b=document.createElement("button");b.type="button";b.dataset.k=k;b.textContent=M[k].tab;b.onclick=()=>draw(k);tabs.appendChild(b)});
+draw("lgbm");
+</script>
+</body>
+</html>

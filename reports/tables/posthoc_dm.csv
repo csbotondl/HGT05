@@ -1,0 +1,9 @@
+target_proxy,loss,model,other,lag,mean_diff,rel_diff,dm_stat,p_value,n_dates
+gk,qlike,lgbm_log_vixlag1,harx_vixlag1,5,0.00298861,0.0113202,0.739547,0.459633,2980
+gk,qlike,lgbm_log_vixlag1,harx_vixlag1,10,0.00298861,0.0113202,0.683051,0.494627,2980
+gk,qlike,lstm_vixlag1,harx_vixlag1,5,-0.00707217,-0.0267878,-1.85988,0.0630014,2980
+gk,qlike,lstm_vixlag1,harx_vixlag1,10,-0.00707217,-0.0267878,-1.75411,0.0795141,2980
+gk,mse,lgbm_log_vixlag1,harx_vixlag1,5,-1.00421e-08,-0.0206126,-0.329883,0.741512,2980
+gk,mse,lgbm_log_vixlag1,harx_vixlag1,10,-1.00421e-08,-0.0206126,-0.399938,0.689231,2980
+gk,mse,lstm_vixlag1,harx_vixlag1,5,-3.22148e-08,-0.0661247,-1.12559,0.260431,2980
+gk,mse,lstm_vixlag1,harx_vixlag1,10,-3.22148e-08,-0.0661247,-1.25006,0.211374,2980

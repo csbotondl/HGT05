@@ -1,0 +1,40 @@
+# Overrides applied on top of default.yaml for `make smoke` and pipeline tests:
+# 3 tickers, 2012-2013 (tests/fixtures), windows scaled down to fit 502 sessions.
+universe:
+  etf: SPY
+  stocks: {Information Technology: [AAPL], Financials: [JPM]}
+  cross_check: []
+sample:
+  start: 2012-01-03
+  dev_end: 2013-06-28
+  val_start: 2013-01-02
+  val_end: 2013-06-28
+  oos_start: 2013-07-01
+benchmarks:
+  har_min_train: 120
+  har_rolling_window: 150
+  garch_window: 250
+  garch_min_obs: 200
+lgbm:
+  n_trials: 2
+  max_rounds: 40
+  early_stopping_rounds: 10
+  retune_years: []
+  inner_val_sessions: 60
+  threads: 2
+lstm:
+  seq_lens: [22]
+  hidden_sizes: [8]
+  num_layers: [1]
+  dropouts: [0.1]
+  max_epochs: 2
+  patience: 1
+  n_seeds: 2
+  device: cpu
+evaluation:
+  mcs_reps: 50
+  main_models: [rm22, loghar, harx, garch]
+  dm_pairs: [[harx, loghar]]
+  figure_window: [2013-07-01, 2013-12-31]
+  subperiods:
+    "2013H2": [2013-07-01, 2013-12-31]
