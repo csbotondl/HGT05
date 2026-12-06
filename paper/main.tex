@@ -25,8 +25,10 @@
 
 \title{Pre-registered evidence on machine learning for volatility forecasting:\\
 pooled LightGBM and LSTM against HAR and GARCH}
-\author{[Author name]\thanks{[Affiliation, address, e-mail.] The author thanks [acknowledgements].}}
-\date{[Date of submission]}
+\author{Botond Csiky, D\'aniel Barlai and Kata B\'alint\\[4pt]
+\small Faculty of Natural Sciences (TTK)\\
+\small Budapest University of Technology and Economics (BME), Budapest, Hungary}
+\date{6 December 2026}
 
 \begin{document}
 \maketitle
@@ -465,10 +467,10 @@ Several limitations apply. (i) \emph{Universe}: 31 large, liquid US series that 
 In a pre-registered out-of-sample comparison over almost twelve years and 31 US series, a pooled LightGBM model forecasts five-day variance 4.6\% better than per-ticker log-HAR in QLIKE, but a log-HAR that also sees the VIX and the negative return does as well. Restricted to the HAR inputs, LightGBM is worse than the linear model. For gradient boosting, the information set matters more than the flexibility of the model. A pooled LSTM on the same features achieves the lowest loss and is the only model in the 90\% model confidence set, but this result was not the pre-registered primary comparison and is sensitive to the timing of the VIX; it should be tested on new data. For applied forecasters, the practical recommendation is that HAR-X, a two-regressor extension of log-HAR, is a strong and transparent benchmark against which machine-learning volatility forecasts should be judged.
 
 \section*{Data and code availability}
-Price data are from Yahoo Finance and VIX data from Cboe; both are publicly available. The code, the pre-registration file, the freeze file with model and data hashes, and all result tables are available [repository link to be added]. The raw data snapshot used for this paper can be obtained from the author on request.
+Price data are from Yahoo Finance and VIX data from Cboe; both are publicly available. The code, the pre-registration file, the freeze file with model and data hashes, all result tables, the raw data snapshot used for this paper and the final forecasts are available at \url{https://github.com/csbotondl/HGT05}.
 
 \section*{Conflict of interest}
-The author declares no conflict of interest.
+The authors declare no conflict of interest.
 
 %======================================================================
 \begin{thebibliography}{99}
